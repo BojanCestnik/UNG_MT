@@ -49,3 +49,45 @@ Korak 6: Namen in merilo kakovosti
 
 Keep the code clean and readable, as it will be used to teach JavaScript fundamentals, so prefer clarity over cleverness. 
 Stay within scope: a small app that works is better than a big one that does not.
+
+------------------------------------------------------------------------------------------------------------------
+
+Korak 1: Cilj in ton
+
+Build a mobile-first water and drink tracker app called "Vodni dnevnik" (Water Diary). It should feel like a real installed phone app, not a web page: calm, friendly and quick to use with one thumb. The person logs different drinks with exact amounts and sees their progress toward a daily goal.
+
+Korak 2: Tehnološki sklad in prepovedi
+
+Use React 19 + TypeScript (strict), Vite and Tailwind CSS v4. Do NOT install any additional packages: no UI, state, chart, date or database libraries.
+
+Store all data in IndexedDB through one small data layer file (src/db.ts) with getAll, put and remove functions on three stores: drinks, entries and settings. If IndexedDB fails, the app must still work in memory.
+
+Make it a PWA: a web app manifest (standalone, portrait), a hand-written service worker that works offline (network first for navigation, cache for the rest), PNG icons 192 and 512, theme-color and apple-touch-icon. Support light and dark mode. No external fonts, images or network requests.
+
+Mobile setup: the viewport tag must include maximum-scale=1, user-scalable=no and viewport-fit=cover. Set touch-action: manipulation, turn off the tap highlight, disable text selection on buttons and set text-size-adjust: 100%.
+
+Korak 3: Funkcionalnosti
+
+Three screens with a bottom tab bar: Danes, Pijače, Zgodovina. The bar is at least 64 px high and respects the home-indicator safe area.
+Danes: a glass that fills up with the amount counted toward the goal, the number in ml with the goal and percent, and a message "Še X ml do cilja" or "Cilj dosežen! 🎉". Do not block anything at the goal.
+Drink picker: horizontally scrolling chips. Default drinks and hydration factor: Voda 100 %, Čaj 90 %, Kava 80 %, Sok 85 %, Mleko 90 %.
+Exact amount: a number input (font at least 16 px so the iPhone does not zoom, inputMode="numeric"), − and + buttons of 10 ml, and quick chips 100, 200, 250, 330 and 500. The add button shows what will be added ("+ Dodaj 330 ml: Kava") and below it how many ml count toward the goal. Allowed amount: 1 to 3000 ml.
+Today's entries, newest first: emoji, drink name, time, ml and a ✕ delete button (at least 40 px).
+Pijače: a goal stepper (±250 ml, from 500 to 6000), the list of drinks with delete (never delete the last one), and a form to add a drink: name, emoji and a hydration slider from 10 to 100 %.
+Zgodovina: a bar chart of the last 7 days built with plain divs, a dashed goal line, weekday labels with ml, and "cilj dosežen X×".
+
+Data model: Drink {id, name, emoji, factor}. Entry {id, date (YYYY-MM-DD), time, drinkId, ml, eff}. eff = ml × factor / 100, stored when the entry is added, so history does not change if a drink is deleted later.
+
+Edge cases: deleting a drink keeps old entries (show a default emoji and the name "Pijača"); show a short empty message when there are no entries; the day rolls over by date.
+
+Korak 4: Zgradba kode
+
+Keep the state in one place: a useData hook that loads everything from the database on start, exposes addEntry, removeEntry, addDrink, removeDrink and setGoal, and writes every change to the database immediately. App.tsx only chooses the tab and passes data through props. Components: TodayView, DrinksView, HistoryView, TabBar and WaterGlass; they hold only the state of their form fields. Put types in types.ts and default data in drinks.ts. Use TypeScript types everywhere and never any.
+
+Korak 5: Oblikovanje
+
+Pastel peach background (#ffeede) with one accent color, blue (#3f9be0), used consistently. On a phone the app fills the whole screen with no outer card; on a wide screen it is one centered column, max width 480 px. Corners rounded-2xl, the strongest shadow no more than shadow-md. Use a font with equal-width digits. Target screen: a phone from 320 px wide. Main add button 64 px high, other buttons at least 48 px, all tap targets at least 40 px. Keep content clear of the notch and the bottom bar with safe-area padding. Respect reduced motion. One cute detail only: the water drop emoji. Cute, not overloaded.
+
+Korak 6: Namen in merilo kakovosti
+
+Keep the code clean and readable, as it will be used to teach React fundamentals and later extended with a cloud database, so prefer clarity over cleverness. Only src/db.ts may know about the database, so it can be replaced (for example with Supabase) without touching the components. Stay within scope: no accounts, no notifications, no chart library. A small app that works is better than a big one that does not.
