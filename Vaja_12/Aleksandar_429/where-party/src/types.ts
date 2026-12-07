@@ -1,6 +1,13 @@
 
 export type Crowd = 'Empty' | 'Lively' | 'Packed';
 
+export type PartyRating = {
+  music: number;
+  atmosphere: number;
+  prices: number;
+  location: number;
+};
+
 export type Venue = {
   id: number;
   name: string;
@@ -14,6 +21,7 @@ export type Venue = {
   crowd: Crowd;
   reports: number;
   updated: string | null;
+  ratings?: PartyRating[];
 };
 
 export type PartyEvent = {
@@ -30,4 +38,3 @@ export type Filters = {
   sort: boolean;
   favourites: boolean;
 };
-
