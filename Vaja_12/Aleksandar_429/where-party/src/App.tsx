@@ -13,6 +13,7 @@ import VenueList from './VenueList';
 import FilterBar from './FilterBar';
 import EventList from './EventList';
 import VenueMap from './VenueMap';
+import TrendingTonight from './TrendingTonight';
 
 function load<T,>(key: string, fallback: T): T {
   try {
@@ -201,19 +202,19 @@ export default function App() {
         className="flex gap-2 flex-wrap"
         aria-label="Main navigation"
       >
-        {['Explore', 'Tonight', 'Map'].map(t => (
+        {['Explore', 'Tonight', 'Map', 'Trending'].map(t => (
           <button
             key={t}
             aria-pressed={tab === t}
             className={tab === t ? 'active' : 'small'}
             onClick={() => setTab(t)}
           >
-            {t}
+            {t === 'Trending' ? '🔥 Trending' : t}
           </button>
         ))}
       </nav>
 
-      {tab === 'Explore' ? (
+      {tab === 'Explore' && (
         <>
 
           <FilterBar
@@ -246,7 +247,9 @@ export default function App() {
           />
 
         </>
-      ) : tab === 'Tonight' ? (
+      )}
+
+      {tab === 'Tonight' && (
         <>
 
           <h2 className="text-2xl font-bold">
@@ -259,7 +262,9 @@ export default function App() {
           />
 
         </>
-      ) : (
+      )}
+
+      {tab === 'Map' && (
         <>
 
           <h2 className="text-2xl font-bold">
@@ -269,6 +274,10 @@ export default function App() {
           <VenueMap venues={venues} />
 
         </>
+      )}
+
+      {tab === 'Trending' && (
+        <TrendingTonight venues={venues} />
       )}
 
       <footer className="muted text-sm">
