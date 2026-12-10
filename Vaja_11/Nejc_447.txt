@@ -149,3 +149,1297 @@ Priorities, in this order:
 
 Do not add features that are not listed. If something is unclear, choose
 the simplest option and add a comment "// ASSUMPTION: ..." in the code.
+
+/////////////////////////////////////////////////////////////////////////////////////////////
+PARKING NG – CROWD-SOURCED FREE PARKING SPACE TRACKER
+
+1.  GOAL AND TONE
+
+Build a simple, modern and functional parking availability application
+called Parking NG for the town of Nova Gorica.
+
+Purpose: Parking NG helps drivers see roughly how many free parking spaces
+are left in the car parks of one town before they drive there. The data is
+based on reports from the drivers themselves. Instead of cameras or sensors,
+every driver who arrives at a car park taps a button to report that they
+parked, and taps another button when they leave. It helps drivers save time
+and avoid driving to car parks that are already full.
+
+Target audience: The application is designed for all genders and age
+groups, including people with limited technical experience. It should be
+intuitive enough for someone with little experience using technology. It
+must be usable with one hand, in a few seconds, by someone who is about to
+drive or has just parked.
+
+Design: - Accent colour: blue (#2563EB), used for the header, main buttons
+and links only. - Background: light grey (#F5F7FA), cards in white
+(#FFFFFF). - Status colours: green (#22C55E) for free, orange (#F59E0B) for
+filling up, red (#EF4444) for full, grey (#9CA3AF) for outdated reports. -
+Use a clear, readable system sans-serif font. - Use simple car park cards,
+clear spacing and large buttons with descriptive labels. - Keep navigation
+consistent and easy to understand. - Avoid unnecessary animations,
+decorative elements and complicated menus. - Make the application
+mobile-first and responsive on desktop.
+
+User experience: Prioritize simplicity, speed, accessibility and
+functionality. The main actions should be easy to find: see the list of car
+parks, report "I parked here" or "I left", sort and filter the list, and open
+the details of a car park. No registration or login is required.
+
+2.  TECHNOLOGY AND CONSTRAINTS
+
+Required technology stack: - React - TypeScript - Vite - Tailwind CSS v4
+(already configured)
+
+Technical restrictions: - Do NOT install additional packages or
+dependencies. - Do NOT introduce additional libraries or frameworks (no
+router, no state management library, no map library, no UI library). - Do
+NOT unnecessarily modify the existing project configuration. - Do NOT use a
+backend or external database. - Use browser localStorage for persistent data
+storage. - Use standard browser APIs whenever possible. - Keep the code
+clean, readable and beginner-friendly. - Use TypeScript interfaces and types
+instead of any. - Do not use external APIs or AI services. - The "Open in
+maps" link is a plain URL link only. - Do NOT add any camera, video or
+licence plate recognition features.
+
+Data storage: Car park base data (id, name, address, total spaces, price per
+hour, opening hours) is stored in a local JSON file (src/data/parkings.json)
+and imported into the application as a module. Changing data (free spaces,
+last update time, the user's own parked status, sort and filter settings)
+is stored in localStorage under one key: "parkingState". Saved information
+must remain available after refreshing the browser or closing the app.
+// ASSUMPTION: Vite supports JSON imports out of the box, so no
+configuration change is needed.
+
+Code structure: Organize the application into reusable React components with
+clear responsibilities. The component names below are suggestions and may be
+adapted to match the actual implementation.
+
+- App: holds the main application state and coordinates the application.
+- Header: displays the application name "Parking NG" with a single 🅿️ emoji.
+- ControlsBar: displays the sort select and the filter chips.
+- ParkingCard: displays an individual car park preview with its buttons.
+- ParkingDetails: displays complete car park information.
+- Additional components may be used for the status badge, the action buttons
+  and the list where appropriate.
+
+Use props to pass data and callbacks from parent components to child
+components. Use useState for interactive application state and useEffect
+for loading and synchronizing persistent data where appropriate. Define
+TypeScript interfaces or types for Parking, ParkingState, SortMode, Filters
+and component props. Do not use any.
+
+3.  FUNCTIONALITIES
+
+3.1.  CAR PARK LIST DATA
+
+The application contains a built-in list of 8 car parks in Nova Gorica.
+
+Each car park contains: - Unique ID. - Name. - Address. - Total number of
+spaces. - Price per hour in EUR. - Opening hours.
+
+Requirements: - Load the list from src/data/parkings.json. - Use realistic
+sample data. - Use at least two car parks with a price under 1 EUR per hour,
+one of them free (0 EUR), so the "Only cheap" filter can be tested. - Total
+spaces should differ between car parks (for example from 20 to 150). - On
+first launch, initialise the state from the JSON data: free spaces equal to
+total spaces and no last update time (// ASSUMPTION). - If saved data in
+localStorage is missing or invalid, fall back to a fresh state instead of
+crashing.
+
+3.2.  MAIN SCREEN AND COLOUR STATUS
+
+Display the car parks in an organized list of cards.
+
+Requirements: - Display name, free spaces as "X / Y free" (for example
+"12 / 40 free"), a colour status badge, price per hour and the time of the
+last update (for example "updated 5 min ago"). - Colour status is
+calculated from the percentage of free spaces: green "Free" (more than 30%
+free), orange "Filling up" (10% to 30% free, both included), red "Full"
+(less than 10% free, almost full or full). - Never rely on colour alone: the
+badge always shows a text label ("Free", "Filling up", "Full", "No recent
+reports"). - Status colours are used ONLY for the status badge and the left
+card border. - Show a clear empty state message ("No car parks match your
+filters.") when the filtered list is empty. - Time-ago text: "updated just
+now" (under 1 minute), "updated X min ago" (1 to 59 minutes), "updated X h
+ago" (1 hour or more), "no reports yet" (no timestamp). - The time-ago text
+is calculated when the screen is rendered. Do NOT add timers or intervals.
+
+3.3.  I PARKED HERE AND I LEFT
+
+Users must be able to report parking and leaving with two large buttons on
+each car park card.
+
+Requirements: - "I parked here" reduces free spaces by 1. - "I left"
+increases free spaces by 1. - Free spaces can never go below 0 or above the
+total number of spaces. - Every successful press sets the last update time
+to the current time. - A user can press "I parked here" only once per car
+park, until they press "I left" for the same car park (stored in
+localStorage), to prevent repeated taps. - "I left" is enabled only when the
+user is marked as parked at that car park (// ASSUMPTION), so users cannot
+increase free spaces without reporting parking first. - A disabled button is
+grey and not clickable. - These rules must also be checked inside the logic
+functions, not only by disabling the buttons. - After pressing a button, the
+card updates immediately.
+
+3.4.  SORTING AND FILTERING
+
+Allow users to find suitable car parks easily.
+
+Requirements: - Sort by most free spaces or by name (A–Z). - Filter chip
+"Only cheap": price under 1 EUR per hour. - Filter chip "Only free": at
+least 1 free space. - Sorting and both filters must work together. - The
+controls are sticky at the top of the list, are not in a modal, and consist
+of one select for sorting and two toggle chips. - Active chips are clearly
+distinguishable from inactive ones. - The selected sort mode and filters are
+saved in localStorage.
+
+3.5.  OUTDATED REPORTS
+
+Requirements: - Reports older than 2 hours are treated as outdated. -
+Outdated car parks show the grey badge "No recent reports" instead of a
+colour status. - The "X / Y free" text is still displayed. - A car park with
+no last update time (first launch) is also shown as "No recent reports".
+
+3.6.  CAR PARK DETAILS
+
+Every car park must have an individual detail view.
+
+Display: - Name. - Address. - Total spaces and free spaces. - Price per
+hour. - Opening hours. - Last update time. - Current colour status badge. -
+The same two buttons "I parked here" and "I left".
+
+Requirements: - Tapping a car park card (outside the buttons) opens the
+detail view. - Include a link "Open in maps" that opens the address in the
+phone's maps app, using a plain URL link such as
+https://www.google.com/maps/search/?api=1&query=ADDRESS with the address
+URL-encoded. - Include a "Back" button that returns to the list. - The
+detail view is part of the same page: store the selected car park ID in App
+state and show either the list or the details. Do NOT use a routing
+library.
+
+3.7.  PERSISTENT DATA
+
+Requirements: - All data (free spaces, last update time, the user's own
+parked status, sort and filter settings) stays saved in localStorage after
+closing the app. - Use useEffect to load the saved state on start and to
+save the state whenever it changes. - Handle invalid or missing stored data
+safely. - Do not add a reset button to the interface.
+
+ADDITIONAL DATA REQUIREMENTS
+
+Define a consistent TypeScript data structure.
+
+Parking (static data from JSON): - id. - name. - address. - totalSpaces. -
+pricePerHour. - openingHours.
+
+ParkingState (saved in localStorage under the key "parkingState"): -
+parkings: array of { id, freeSpaces, lastUpdate }, where lastUpdate is a
+timestamp in milliseconds or null. - userParked: object { parkingId:
+true/false }. - ui: { sortMode, onlyCheap, onlyFree }.
+
+Static car park data is NOT duplicated in the saved state. The application
+joins the two by ID when rendering.
+
+Types: SortMode ("mostFree" or "name") and ParkingStatus ("free",
+"fillingUp", "full" or "outdated").
+
+FINAL REQUIREMENTS
+
+-   Implement all functionalities included in the current development scope.
+-   Do not add features that are not listed in this document.
+-   Ensure all implemented features work correctly and saved data persists after refreshing the browser.
+-   Keep the application simple and intuitive.
+-   Make sure every button and control works.
+-   Avoid features outside the defined scope.
+-   Do not install additional dependencies.
+-   Follow the specified technology stack and constraints.
+-   Keep the code understandable for a beginner learning React and
+    TypeScript.
+-   If something is unclear, choose the simplest option and add a comment
+    "// ASSUMPTION: ...".
+-   Test each functionality individually before considering the
+    application complete.
+
+The priority is a fully functional, reliable and user-friendly
+application rather than unnecessary visual complexity.
+
+---
+
+# 4. CODE STRUCTURE AND REACT FUNDAMENTALS
+
+Organize and implement Parking NG using a clear, reusable React component structure.
+
+The application should demonstrate fundamental React and TypeScript concepts in a simple and understandable way.
+
+### Component architecture
+
+Define at least five main components and explain the responsibility of each component.
+
+Suggested components for Parking NG:
+
+- App: manages the main application state and coordinates the application.
+- Header: displays the application name and the 🅿️ emoji.
+- ControlsBar: displays the sort select and the filter chips.
+- ParkingCard: displays an individual car park and its available actions.
+- ParkingDetails: displays complete car park information.
+- StatusBadge: displays the colour status with a text label.
+- ParkingButtons: displays the "I parked here" and "I left" buttons.
+
+Suggested non-component files (plain TypeScript, no JSX):
+
+- types.ts: all interfaces and types.
+- storage.ts: the only file that reads or writes localStorage (loadState, saveState, resetState).
+- parkingLogic.ts: pure functions without React or DOM access: getStatus(free, total, lastUpdate), parkHere(state, parkingId), leave(state, parkingId), sortParkings(list, mode), filterParkings(list, filters), formatTimeAgo(timestamp). Each function returns a NEW value and never changes its input.
+
+Add a short comment above every function explaining what it does. Keep each function under 25 lines.
+
+### State management
+
+- Use useState for interactive application data.
+- Keep the main application state in App where appropriate.
+- Pass data and callbacks to child components through props.
+- Avoid unnecessary duplicated state (for example, derive the visible list from the saved state instead of storing it separately).
+- Keep state updates predictable and easy to understand.
+- Data flow: a button click in a component calls a callback from App, App calls a function from parkingLogic.ts, which returns the new state, App updates its state, and the state is saved through storage.ts. Components never change the state directly.
+
+### Effects and persistence
+
+- Use useEffect when necessary for loading and synchronizing data with localStorage.
+- Specify correct effect dependencies.
+- Avoid unnecessary repeated effects.
+- Clean up subscriptions, event listeners or intervals if they are introduced.
+- Do not introduce artificial timers or intervals when they are not needed by the application.
+
+### TypeScript
+
+- Define appropriate interfaces and types for parkings, state, filters and component props.
+- Use descriptive variable and function names in English.
+- Avoid using any.
+- Keep types consistent throughout the application.
+
+### Code organization
+
+- Use reusable components with clear responsibilities.
+- Keep the code readable and beginner-friendly.
+- Avoid unnecessary abstractions and duplicated logic.
+- Explain the main components, their responsibilities, stored data and how information flows between components.
+
+The priority is to demonstrate a clear understanding of React fundamentals rather than unnecessarily complicated architecture.
+
+---
+
+# 5. DESIGN AND USER INTERFACE
+
+Develop a consistent, modern and responsive design for Parking NG using Tailwind CSS utility classes.
+
+Use concrete and measurable design instructions instead of vague descriptions such as "make it look beautiful".
+
+### Design identity
+
+Establish the Parking NG visual identity:
+
+- Accent blue: #2563EB (header, main buttons and links only).
+- Light grey page background: #F5F7FA.
+- White cards: #FFFFFF.
+- Status colours (used ONLY for the status badge and the left card border): green #22C55E, orange #F59E0B, red #EF4444, grey #9CA3AF.
+- Maximum 3 colours on screen besides the status colours.
+- Clear, readable system sans-serif typography (system-ui, sans-serif).
+
+### Layout and spacing
+
+- Mobile-first, target screen 390 x 844 px. Layout max-width 480 px, centred horizontally on larger screens.
+- Follow a consistent spacing system based on 4px increments.
+- Cards: white, rounded corners 16px, shadow 0 2px 6px rgba(0,0,0,0.08), 12px gap between cards, consistent 16px padding.
+- Car park name 18px bold, free spaces 24px bold, other text 14px.
+- Maintain a clear visual hierarchy between name, free spaces and secondary information.
+- Use tabular numbers for free spaces and prices.
+- Keep the interface uncluttered and easy to navigate.
+
+### Buttons and controls
+
+- "I parked here" and "I left": side by side, each at least 48px high, full half-width, border-radius 12px.
+- "I parked here" is filled blue; "I left" is outlined blue.
+- A disabled button is grey and not clickable.
+- Sort select and two toggle chips ("Only cheap", "Only free") are sticky at the top, not in a modal.
+- Every other tap target is at least 44px high.
+- Use real button elements with descriptive labels.
+
+### Responsive design
+
+- Ensure the application works on mobile, tablet and desktop screens (centred column on large screens).
+- Do not hide important functionality on smaller screens.
+- Keep buttons and interactive elements comfortable to use on touch screens.
+- Maintain readable text and appropriate spacing on mobile devices.
+
+### Visual consistency
+
+- Keep header, buttons, cards and controls visually consistent.
+- Use clear visual indicators for free, filling up, full and outdated car parks, always with a text label.
+- Header: the application name "Parking NG" with a single 🅿️ emoji. No other icons and no images.
+- No animations except a 150 ms colour transition on button press.
+
+### Design quality
+
+Prioritize accessibility, readability, simplicity and usability.
+
+Do not introduce unnecessary animations, decorative elements or complicated visual effects.
+
+Keep the Parking NG design identity and make design decisions that support the application's purpose.
+
+---
+
+# 6. APPLICATION PURPOSE AND CODE QUALITY
+
+Ensure that Parking NG has a clearly defined purpose and that the implementation demonstrates good programming practices.
+
+### Application purpose
+
+Parking NG is a crowd-sourced parking availability tracker designed to help everyday drivers in Nova Gorica see roughly how many free spaces are left in a car park before they drive there.
+
+It is intended for people of different ages, genders and levels of technical experience, including users with limited experience using technology.
+
+This application is a university project for the course Mobile Technologies, built by a student who is learning web development. It must be easy to read, understand and extend later (for example, adding more car parks or a real backend).
+
+The application should make checking and reporting parking spaces simple, fast and convenient.
+
+### Code quality requirements
+
+Keep the code clean and readable — this will be used to teach React fundamentals, so prefer clarity over cleverness.
+
+- Use descriptive variable, function and component names in English.
+- Prefer simple and understandable logic.
+- Keep components focused on their responsibilities.
+- Avoid unnecessary abstractions.
+- Avoid duplicated code.
+- Use appropriate TypeScript interfaces and types.
+- Keep state management simple and predictable.
+- Handle invalid inputs and empty states appropriately.
+- Preserve existing functionality when introducing changes.
+- Avoid unnecessary packages and dependencies.
+- Add a short comment above every function. Keep each function under 25 lines.
+
+### Reliability and maintainability
+
+- Ensure car park information persists after refreshing the browser.
+- Ensure localStorage data is handled consistently and only through storage.ts.
+- Never allow free spaces below 0 or above the total number of spaces.
+- Ensure all buttons and controls perform their intended actions.
+- Avoid losing saved information when the stored data is invalid or when the user presses buttons repeatedly.
+- Keep the application easy to understand and improve in the future.
+
+### Success criteria
+
+The application should be considered successful when:
+
+1. The list of 8 car parks is shown with correct "X / Y free", colour status and last update time.
+2. Users can press "I parked here" and "I left", with correct limits and the one-report-per-user rule.
+3. Users can sort and filter car parks, and both filters work together.
+4. The detail view shows all required information, the "Open in maps" link works and "Back" returns to the list.
+5. Reports older than 2 hours show "No recent reports" in grey.
+6. All data, including the user's own parked status and the sort and filter settings, persists after refreshing the browser.
+7. The interface is understandable and usable with one hand on mobile and also works on desktop.
+8. The application passes its build and lint checks.
+9. The implementation remains readable and understandable for someone learning React and TypeScript.
+
+After the build, provide a checklist of all functionalities 3.1 to 3.7, each marked "done" or "not done", and briefly explain the main components, their responsibilities, the data stored in localStorage and how information flows between components.
+
+The priority is a reliable, accessible and understandable application rather than unnecessary complexity.
+//////////////////////////////////////////////////////////////////////////////////////////////////////////////
+PARKING SI – LIVE FREE PARKING SPACES ACROSS SLOVENIA
+
+1.  GOAL AND TONE
+
+Build a modern, professional and functional parking availability application
+called Parking SI that covers car parks in towns across all of Slovenia.
+
+Purpose: Parking SI helps drivers see roughly how many free parking spaces
+are left in a car park before they drive there. The data is based on reports
+from the drivers themselves. Instead of cameras or sensors, every driver who
+arrives at a car park taps a button to report that they parked, and taps
+another button when they leave. A map at the bottom of the page shows where
+the car parks are and how full they are. It helps drivers save time, avoid
+full car parks and reduce driving around in search of a space.
+
+Target audience: The application is designed for all genders and age
+groups, including people with limited technical experience, and for both
+locals and tourists travelling through Slovenia. It must be usable with one
+hand, in a few seconds, by someone who is about to drive or has just parked.
+
+Design: - A modern, clean and professional look, similar in quality to a
+real mobile product. - One memorable element: a dark navy overview block at
+the top with the total number of free spaces and a segmented bar showing how
+many car parks are free, filling up, full or have no recent reports. - Calm,
+quiet cards and controls around it. - Accent colour: blue (#2563EB). -
+Status colours: green (#22C55E) free, orange (#F59E0B) filling up, red
+(#EF4444) full, grey (#9CA3AF) no recent reports. - Automatic light and dark
+theme that follows the device setting. - Clear, readable system sans-serif
+font. - Avoid unnecessary animations, decorative elements and complicated
+menus. - Mobile-first and responsive on tablet and desktop.
+
+User experience: Prioritize simplicity, speed, accessibility and
+functionality. The main actions should be easy to find: see the overview,
+search for a town, filter, report "I parked here" or "I left", find the
+nearest car park, open details and see the map. No registration or login is
+required.
+
+2.  TECHNOLOGY AND CONSTRAINTS
+
+Required technology stack: - React - TypeScript - Vite - Tailwind CSS v4
+(already configured) - Leaflet (the only additional package, used only for
+the map, together with @types/leaflet as a development dependency)
+
+Technical restrictions: - Do NOT install any other packages or dependencies
+(no react-leaflet, no router, no state management library, no UI library, no
+icon library, no animation library). - Do NOT introduce additional libraries
+or frameworks. - Do NOT unnecessarily modify the existing project
+configuration. - Do NOT use a backend or external database. - Use browser
+localStorage for persistent data storage. - Use standard browser APIs
+whenever possible (for example the Geolocation API). - Keep the code clean,
+readable and beginner-friendly. - Use TypeScript interfaces and types
+instead of any. - Do not use external APIs or AI services. The only external
+resource is the free OpenStreetMap tile server used by the map, with the
+required attribution. - The "Open in maps" link is a plain URL link only. -
+Do NOT add any camera, video or licence plate recognition features.
+
+Data storage: Car park base data is stored in a local JSON file
+(src/data/parkings.json) and imported into the application as a module.
+Changing data (free spaces, last update time, the user's own parked status,
+sort and filter settings) is stored in localStorage under one key:
+"parkingState". The user's location is NEVER saved. Saved information must
+remain available after refreshing the browser or closing the app.
+
+Code structure: Organize the application into reusable React components with
+clear responsibilities. The component names below are suggestions and may be
+adapted to match the actual implementation.
+
+- App: holds the main application state and coordinates the application.
+- Header: displays the application name and logo mark.
+- Overview: displays the dark overview block with total free spaces and the
+  segmented status bar.
+- ControlsBar: displays search, region select, sort select and filter chips.
+- ParkingCard: displays an individual car park preview with its buttons.
+- ParkingDetails: displays complete car park information.
+- MapView: displays the Leaflet map with one marker per car park.
+- Additional components may be used for the status badge, the occupancy bar
+  and the action buttons where appropriate.
+
+Use props to pass data and callbacks from parent components to child
+components. Use useState for interactive application state and useEffect
+for loading and synchronizing persistent data and for the map where
+appropriate. Define TypeScript interfaces or types for Parking,
+ParkingState, SortMode, Filters, Coordinates and component props. Do not
+use any.
+
+3.  FUNCTIONALITIES
+
+3.1.  CAR PARK DATA FOR SLOVENIA
+
+The application contains a built-in list of about 25 car parks in at least
+15 towns across Slovenia (for example Ljubljana, Maribor, Celje, Kranj,
+Koper, Portorož, Nova Gorica, Novo mesto, Bled, Ptuj, Murska Sobota,
+Velenje, Postojna, Kranjska Gora, Bovec).
+
+Each car park contains: - Unique ID. - Name. - City. - Region. - Address. -
+Latitude and longitude. - Total number of spaces. - Price per hour in EUR. -
+Opening hours.
+
+Requirements: - Load the list from src/data/parkings.json. - Use realistic
+sample data and approximate coordinates, and state clearly in the interface
+that this is demo data. - Use several car parks with a price under 1 EUR per
+hour, some of them free (0 EUR). - Total spaces should differ between car
+parks (for example from 20 to 900). - On first launch, create demo values
+for every car park (free spaces and last update time) in a deterministic
+way, so the application does not look empty (// ASSUMPTION). A few car parks
+must start as outdated and a few as almost full. - If saved data in
+localStorage is missing or invalid, fall back to a fresh state instead of
+crashing. - New car parks added to the JSON file later must appear
+automatically.
+
+3.2.  OVERVIEW
+
+Display an overview block at the top of the main screen.
+
+Requirements: - Show the total number of free spaces reported in the last 2
+hours across all car parks. - Show a segmented bar with the share of car
+parks that are free, filling up, full and without recent reports, with a
+legend that shows the count of each (never colour alone). - The overview
+always uses all car parks, not only the filtered ones.
+
+3.3.  CAR PARK LIST AND COLOUR STATUS
+
+Display the car parks in an organized list of cards (one column on mobile,
+two columns on larger screens).
+
+Requirements: - Display name, city, free spaces as "X / Y free", a colour
+status badge, an occupancy bar, price per hour and the time of the last
+update (for example "updated 5 min ago"). - Colour status is calculated from
+the percentage of free spaces: green "Free" (more than 30% free), orange
+"Filling up" (10% to 30% free, both included), red "Full" (less than 10%
+free). - Never rely on colour alone: the badge always shows a text label
+("Free", "Filling up", "Full", "No recent reports"). - Show a clear empty
+state ("No car parks match your filters.") and a button to clear the
+filters. - Time-ago text: "updated just now" (under 1 minute), "updated X
+min ago", "updated X h ago", "no reports yet". - Do NOT add timers or
+intervals.
+
+3.4.  I PARKED HERE AND I LEFT
+
+Users must be able to report parking and leaving with two large buttons on
+each car park card and on the detail screen.
+
+Requirements: - "I parked here" reduces free spaces by 1. - "I left"
+increases free spaces by 1. - Free spaces can never go below 0 or above the
+total number of spaces. - Every successful press sets the last update time
+to the current time. - A user can press "I parked here" only once per car
+park, until they press "I left" for the same car park (stored in
+localStorage). - "I left" is enabled only when the user is marked as parked
+at that car park (// ASSUMPTION). - A disabled button is grey and not
+clickable. - The rules are also checked inside the logic functions. - The
+card, the overview and the map marker update immediately.
+
+3.5.  SEARCH, SORTING AND FILTERING
+
+Requirements: - Search by car park name, city or address, updating as the
+user types. The search ignores accents (typing "skofja" finds "Škofja
+Loka"). - Filter by region with a select (default: all regions). - Sort by
+most free spaces, by name (A–Z) or by nearest to the user. - Filter chip
+"Only cheap": price under 1 EUR per hour. - Filter chip "Only free": at
+least 1 free space. - Search, region, filters and sorting work together. -
+Controls are sticky at the top of the list, not in a modal. - Region, sort
+mode and the two chips are saved in localStorage. The search text is not
+saved. - The list and the map always show the same filtered car parks.
+
+3.6.  NEAREST CAR PARK
+
+Requirements: - A button "Use my location" asks for the browser location
+with the standard Geolocation API. - After permission is granted, show the
+distance in km on every card, enable the sort option "Nearest to me" and
+select it. - Show the user's position on the map. - If permission is denied
+or location is not available, show a short helpful message and keep
+everything else working. - The location is kept only in memory and is never
+saved or sent anywhere.
+
+3.7.  CAR PARK DETAILS
+
+Every car park must have an individual detail view.
+
+Display: - Name, city, region and address. - Total spaces, free spaces and
+occupancy bar. - Price per hour and opening hours. - Last update time and
+colour status badge. - Distance, if the location is known. - The same two
+report buttons.
+
+Requirements: - Tapping the top part of a car park card opens the detail
+view. - Include a link "Open in maps" that opens the car park location in
+the phone's maps app (plain URL link with latitude and longitude). -
+Include a "Back" button that returns to the list. - The detail view is part
+of the same page: store the selected car park ID in App state. Do NOT use a
+routing library.
+
+3.8.  MAP AT THE BOTTOM
+
+Show a map of Slovenia at the bottom of the page, visible on both the list
+and the detail screen.
+
+Requirements: - Use Leaflet with OpenStreetMap tiles and the required
+attribution. - One marker per visible car park, coloured with the status
+colour and showing the number of free spaces. - Tapping a marker opens a
+small popup with name, "X / Y free", status label and a "View details"
+button. - Each card has a "Show on map" button that scrolls to the map and
+zooms to that car park. - When the filtered list changes, the map zooms to
+fit the visible car parks. - The selected car park is highlighted (larger
+marker). - Zoom buttons are available, scroll-wheel zoom is off so the page
+can scroll normally. - The map follows the dark theme. - Create the map
+once and clean it up when the component is removed. Do not create the map
+inside the render.
+
+3.9.  OUTDATED REPORTS
+
+Requirements: - Reports older than 2 hours are treated as outdated. -
+Outdated car parks show the grey badge "No recent reports" instead of a
+colour status, on the card, in the overview and on the map. - The "X / Y
+free" text is still displayed.
+
+3.10. PERSISTENT DATA
+
+Requirements: - All data (free spaces, last update time, the user's own
+parked status, region, sort and filter settings) stays saved in localStorage
+after closing the app. - Use useEffect to save the state whenever it
+changes. - Handle invalid or missing stored data safely. - Do not add a
+reset button to the interface. - A short note at the bottom says that the
+data is demo data and that reports are stored only on this device.
+
+ADDITIONAL DATA REQUIREMENTS
+
+Define a consistent TypeScript data structure.
+
+Parking (static data from JSON): - id, name, city, region, address, lat, lng,
+totalSpaces, pricePerHour, openingHours.
+
+ParkingState (saved in localStorage under the key "parkingState"): -
+parkings: array of { id, freeSpaces, lastUpdate }, where lastUpdate is a
+timestamp in milliseconds or null. - userParked: object { parkingId:
+true/false }. - ui: { sortMode, onlyCheap, onlyFree, region }.
+
+Static car park data is NOT duplicated in the saved state. The application
+joins the two by ID when rendering, and adds distance when the location is
+known.
+
+Types: SortMode ("mostFree", "name" or "nearest"), ParkingStatus ("free",
+"fillingUp", "full" or "outdated"), Coordinates { lat, lng }.
+
+FINAL REQUIREMENTS
+
+-   Implement all functionalities included in the current development scope.
+-   Do not add features that are not listed in this document.
+-   Ensure all implemented features work correctly and saved data persists after refreshing the browser.
+-   Keep the application simple and intuitive.
+-   Make sure every button and control works.
+-   Avoid features outside the defined scope.
+-   Do not install additional dependencies except Leaflet and @types/leaflet.
+-   Follow the specified technology stack and constraints.
+-   Keep the code understandable for a beginner learning React and
+    TypeScript.
+-   If something is unclear, choose the simplest option and add a comment
+    "// ASSUMPTION: ...".
+-   Test each functionality individually before considering the
+    application complete.
+
+The priority is a fully functional, reliable and professional-looking
+application rather than unnecessary visual complexity.
+
+---
+
+# 4. CODE STRUCTURE AND REACT FUNDAMENTALS
+
+Organize and implement Parking SI using a clear, reusable React component structure.
+
+The application should demonstrate fundamental React and TypeScript concepts in a simple and understandable way.
+
+### Component architecture
+
+Define at least five main components and explain the responsibility of each component.
+
+Suggested components for Parking SI:
+
+- App: manages the main application state and coordinates the application.
+- Header: displays the application name and logo mark.
+- Overview: displays total free spaces and the segmented status bar.
+- ControlsBar: displays search, region, sort and filter controls.
+- ParkingCard: displays an individual car park and its available actions.
+- ParkingDetails: displays complete car park information.
+- MapView: displays the map and the markers.
+- StatusBadge, OccupancyBar, ParkingButtons: small reusable parts.
+
+Suggested non-component files (plain TypeScript, no JSX):
+
+- types.ts: all interfaces and types.
+- storage.ts: the only file that reads or writes localStorage (loadState, saveState, resetState).
+- parkingLogic.ts: pure functions without React or DOM access: getStatus, parkHere, leave, sortParkings, filterParkings, formatTimeAgo, summarizeParkings, distanceInKm, and similar. Each function returns a NEW value and never changes its input.
+
+Add a short comment above every function explaining what it does. Keep each function under 25 lines.
+
+### State management
+
+- Use useState for interactive application data.
+- Keep the main application state in App where appropriate.
+- Pass data and callbacks to child components through props.
+- Avoid unnecessary duplicated state (derive the visible list, the overview and the map markers from the saved state).
+- Keep state updates predictable and easy to understand.
+- Data flow: a button click in a component calls a callback from App, App calls a function from parkingLogic.ts, which returns the new state, App updates its state, and the state is saved through storage.ts. Components never change the state directly.
+
+### Effects and persistence
+
+- Use useEffect when necessary for saving data to localStorage and for the map.
+- Specify correct effect dependencies.
+- Avoid unnecessary repeated effects.
+- Clean up the map and any listeners that are introduced.
+- Do not introduce artificial timers or intervals when they are not needed by the application.
+
+### TypeScript
+
+- Define appropriate interfaces and types for parkings, state, filters, coordinates and component props.
+- Use descriptive variable and function names in English.
+- Avoid using any.
+- Keep types consistent throughout the application.
+
+### Code organization
+
+- Use reusable components with clear responsibilities.
+- Keep the code readable and beginner-friendly.
+- Avoid unnecessary abstractions and duplicated logic.
+- Explain the main components, their responsibilities, stored data and how information flows between components.
+
+The priority is to demonstrate a clear understanding of React fundamentals rather than unnecessarily complicated architecture.
+
+---
+
+# 5. DESIGN AND USER INTERFACE
+
+Develop a consistent, modern and responsive design for Parking SI using Tailwind CSS utility classes and CSS variables for the theme.
+
+Use concrete and measurable design instructions instead of vague descriptions such as "make it look beautiful".
+
+### Design identity
+
+- Logo mark: a rounded square with the letter P in the header, next to the name "Parking SI". No emoji and no icon library.
+- Overview block: dark navy (#0B1F3A) with white text, the big free-spaces number (at least 48px, bold, tight letter spacing) and a 12px high segmented bar.
+- Accent blue: #2563EB for main buttons, links and active chips.
+- Status colours (used ONLY for status badges, occupancy bars, the segmented bar and map markers): green #22C55E, orange #F59E0B, red #EF4444, grey #9CA3AF.
+- Light theme: page #F3F5F9, cards #FFFFFF, text #0F172A, muted text #5B6577, lines #E3E8F0.
+- Dark theme (automatic with prefers-color-scheme): page #0B1220, cards #131C2E, text #E8EDF5, muted text #9AA7BC, lines #24304A.
+- Clear, readable system sans-serif typography. Use tabular numbers for free spaces, prices and distances.
+
+### Layout and spacing
+
+- Mobile-first, target screen 390 x 844 px. Content max-width 1024 px, centred.
+- Follow a consistent spacing system based on 4px increments.
+- Cards: rounded corners 20px, 1px border in the line colour, subtle shadow, 16px padding, 12px gap. Cards in two columns from 768 px width.
+- Car park name 18px bold, free spaces 24px bold, other text 14px.
+- Occupancy bar: 8px high, rounded, filled with the status colour up to the free percentage.
+- Maintain a clear visual hierarchy between name, free spaces and secondary information.
+- Keep the interface uncluttered and easy to navigate.
+
+### Buttons and controls
+
+- "I parked here" and "I left": side by side, each at least 48px high, full half-width, border-radius 12px.
+- "I parked here" is filled blue; "I left" is outlined blue.
+- A disabled button is grey and not clickable.
+- Search field, selects and chips are at least 44px high. Active chips are filled blue and use aria-pressed.
+- Controls are sticky, with a slightly transparent blurred background, and stay compact on mobile (search on one row, the other controls in one horizontally scrollable row).
+- Use real button elements with descriptive labels.
+
+### Map
+
+- Rounded corners 20px, height 360px on mobile and 480px on larger screens.
+- Round markers with the free-space number inside, white border, status colour fill; the selected marker is larger.
+- The map must not cover the sticky controls (own stacking context).
+
+### Responsive design
+
+- Ensure the application works on mobile, tablet and desktop screens.
+- Do not hide important functionality on smaller screens.
+- Keep buttons and interactive elements comfortable to use on touch screens.
+- Maintain readable text and appropriate spacing on mobile devices.
+
+### Visual consistency
+
+- Keep header, overview, buttons, cards, controls and map visually consistent.
+- Use clear visual indicators for free, filling up, full and outdated car parks, always with a text label.
+- Visible keyboard focus on every interactive element.
+- No animations except a 150 ms colour transition on button press.
+
+### Design quality
+
+Prioritize accessibility, readability, simplicity and usability.
+
+Do not introduce unnecessary animations, decorative elements or complicated visual effects.
+
+Make design decisions that support the application's purpose.
+
+---
+
+# 6. APPLICATION PURPOSE AND CODE QUALITY
+
+Ensure that Parking SI has a clearly defined purpose and that the implementation demonstrates good programming practices.
+
+### Application purpose
+
+Parking SI is a crowd-sourced parking availability tracker designed to help everyday drivers and tourists in Slovenia see roughly how many free spaces are left in a car park before they drive there, and where those car parks are.
+
+It is intended for people of different ages, genders and levels of technical experience, including users with limited experience using technology.
+
+This application is a university project for the course Mobile Technologies, built by a student who is learning web development. It must be easy to read, understand and extend later (for example, adding more car parks or a real backend that shares reports between users).
+
+### Code quality requirements
+
+Keep the code clean and readable — this will be used to teach React fundamentals, so prefer clarity over cleverness.
+
+- Use descriptive variable, function and component names in English.
+- Prefer simple and understandable logic.
+- Keep components focused on their responsibilities.
+- Avoid unnecessary abstractions.
+- Avoid duplicated code.
+- Use appropriate TypeScript interfaces and types.
+- Keep state management simple and predictable.
+- Handle invalid inputs and empty states appropriately.
+- Preserve existing functionality when introducing changes.
+- Avoid unnecessary packages and dependencies.
+- Add a short comment above every function. Keep each function under 25 lines.
+
+### Reliability and maintainability
+
+- Ensure car park information persists after refreshing the browser.
+- Ensure localStorage data is handled consistently and only through storage.ts.
+- Never allow free spaces below 0 or above the total number of spaces.
+- Ensure all buttons and controls perform their intended actions.
+- Keep the application working if the map tiles, the location or localStorage are not available.
+- Keep the application easy to understand and improve in the future.
+
+### Success criteria
+
+The application should be considered successful when:
+
+1. The overview and the list show car parks from across Slovenia with correct "X / Y free", colour status and last update time.
+2. Users can press "I parked here" and "I left", with correct limits and the one-report-per-user rule.
+3. Users can search, filter by region, sort (including nearest) and use the cheap and free filters together.
+4. The detail view shows all required information, the "Open in maps" link works and "Back" returns to the list.
+5. The map at the bottom shows a coloured marker for every visible car park, popups work and "Show on map" zooms to the car park.
+6. Reports older than 2 hours show "No recent reports" in grey everywhere.
+7. All data, including the user's own parked status, region and sort and filter settings, persists after refreshing the browser.
+8. The interface looks modern and professional in light and dark theme, and is usable with one hand on mobile and also works on desktop.
+9. The application passes its build and lint checks.
+10. The implementation remains readable and understandable for someone learning React and TypeScript.
+
+After the build, provide a checklist of all functionalities 3.1 to 3.10, each marked "done" or "not done", and briefly explain the main components, their responsibilities, the data stored in localStorage and how information flows between components.
+
+The priority is a reliable, accessible and understandable application rather than unnecessary complexity.
+
+PARKING SI – LIVE FREE PARKING SPACES ACROSS SLOVENIA
+
+1.  GOAL AND TONE
+
+Build a modern, professional and functional parking availability application
+called Parking SI that covers car parks in towns across all of Slovenia.
+
+Purpose: Parking SI helps drivers see roughly how many free parking spaces
+are left in a car park before they drive there. The data is based on reports
+from the drivers themselves. Instead of cameras or sensors, every driver who
+arrives at a car park taps a button to report that they parked, and taps
+another button when they leave. A map at the bottom of the page shows where
+the car parks are and how full they are. It helps drivers save time, avoid
+full car parks and reduce driving around in search of a space.
+
+Target audience: The application is designed for all genders and age
+groups, including people with limited technical experience, and for both
+locals and tourists travelling through Slovenia. It must be usable with one
+hand, in a few seconds, by someone who is about to drive or has just parked.
+
+Design: - A modern, clean and professional look, similar in quality to a
+real mobile product. - One memorable element: a dark navy overview block at
+the top with the total number of free spaces and a segmented bar showing how
+many car parks are free, filling up, full or have no recent reports. - Calm,
+quiet cards and controls around it. - Accent colour: blue (#2563EB). -
+Status colours: green (#22C55E) free, orange (#F59E0B) filling up, red
+(#EF4444) full, grey (#9CA3AF) no recent reports. - Automatic light and dark
+theme that follows the device setting. - Clear, readable system sans-serif
+font. - Avoid unnecessary animations, decorative elements and complicated
+menus. - Mobile-first and responsive on tablet and desktop.
+
+User experience: Prioritize simplicity, speed, accessibility and
+functionality. The main actions should be easy to find: see the overview,
+search for a town, filter, report "I parked here" or "I left", find the
+nearest car park, open details and see the map. No registration or login is
+required.
+
+2.  TECHNOLOGY AND CONSTRAINTS
+
+Required technology stack: - React - TypeScript - Vite - Tailwind CSS v4
+(already configured) - Leaflet (the only additional package, used only for
+the map, together with @types/leaflet as a development dependency)
+
+Technical restrictions: - Do NOT install any other packages or dependencies
+(no react-leaflet, no router, no state management library, no UI library, no
+icon library, no animation library). - Do NOT introduce additional libraries
+or frameworks. - Do NOT unnecessarily modify the existing project
+configuration. - Do NOT use a backend or external database. - Use browser
+localStorage for persistent data storage. - Use standard browser APIs
+whenever possible (for example the Geolocation API). - Keep the code clean,
+readable and beginner-friendly. - Use TypeScript interfaces and types
+instead of any. - Do not use external APIs or AI services. The only external
+resource is the free OpenStreetMap tile server used by the map, with the
+required attribution. - The "Open in maps" link is a plain URL link only. -
+Do NOT add any camera, video or licence plate recognition features.
+
+Data storage: Car park base data is stored in a local JSON file
+(src/data/parkings.json) and imported into the application as a module.
+Changing data (free spaces, last update time, the user's own parked status,
+sort and filter settings) is stored in localStorage under one key:
+"parkingState". The user's location is NEVER saved. Saved information must
+remain available after refreshing the browser or closing the app.
+
+Code structure: Organize the application into reusable React components with
+clear responsibilities. The component names below are suggestions and may be
+adapted to match the actual implementation.
+
+- App: holds the main application state and coordinates the application.
+- Header: displays the application name and logo mark.
+- Overview: displays the dark overview block with total free spaces and the
+  segmented status bar.
+- ControlsBar: displays search, region select, sort select and filter chips.
+- ParkingCard: displays an individual car park preview with its buttons.
+- ParkingDetails: displays complete car park information.
+- MapView: displays the Leaflet map with one marker per car park.
+- Additional components may be used for the status badge, the occupancy bar
+  and the action buttons where appropriate.
+
+Use props to pass data and callbacks from parent components to child
+components. Use useState for interactive application state and useEffect
+for loading and synchronizing persistent data and for the map where
+appropriate. Define TypeScript interfaces or types for Parking,
+ParkingState, SortMode, Filters, Coordinates and component props. Do not
+use any.
+
+3.  FUNCTIONALITIES
+
+3.1.  CAR PARK DATA FOR SLOVENIA
+
+The application contains a built-in list of about 25 car parks in at least
+15 towns across Slovenia (for example Ljubljana, Maribor, Celje, Kranj,
+Koper, Portorož, Nova Gorica, Novo mesto, Bled, Ptuj, Murska Sobota,
+Velenje, Postojna, Kranjska Gora, Bovec).
+
+Each car park contains: - Unique ID. - Name. - City. - Region. - Address. -
+Latitude and longitude. - Total number of spaces. - Price per hour in EUR. -
+Opening hours.
+
+Requirements: - Load the list from src/data/parkings.json. - Use realistic
+sample data and approximate coordinates, and state clearly in the interface
+that this is demo data. - Use several car parks with a price under 1 EUR per
+hour, some of them free (0 EUR). - Total spaces should differ between car
+parks (for example from 20 to 900). - On first launch, create demo values
+for every car park (free spaces and last update time) in a deterministic
+way, so the application does not look empty (// ASSUMPTION). A few car parks
+must start as outdated and a few as almost full. - If saved data in
+localStorage is missing or invalid, fall back to a fresh state instead of
+crashing. - New car parks added to the JSON file later must appear
+automatically.
+
+3.2.  OVERVIEW
+
+Display an overview block at the top of the main screen.
+
+Requirements: - Show the total number of free spaces reported in the last 2
+hours across all car parks. - Show a segmented bar with the share of car
+parks that are free, filling up, full and without recent reports, with a
+legend that shows the count of each (never colour alone). - The overview
+always uses all car parks, not only the filtered ones.
+
+3.3.  CAR PARK LIST AND COLOUR STATUS
+
+Display the car parks in an organized list of cards (one column on mobile,
+two columns on larger screens).
+
+Requirements: - Display name, city, free spaces as "X / Y free", a colour
+status badge, an occupancy bar, price per hour and the time of the last
+update (for example "updated 5 min ago"). - Colour status is calculated from
+the percentage of free spaces: green "Free" (more than 30% free), orange
+"Filling up" (10% to 30% free, both included), red "Full" (less than 10%
+free). - Never rely on colour alone: the badge always shows a text label
+("Free", "Filling up", "Full", "No recent reports"). - Show a clear empty
+state ("No car parks match your filters.") and a button to clear the
+filters. - Time-ago text: "updated just now" (under 1 minute), "updated X
+min ago", "updated X h ago", "no reports yet". - Do NOT add timers or
+intervals.
+
+3.4.  I PARKED HERE AND I LEFT
+
+Users must be able to report parking and leaving with two large buttons on
+each car park card and on the detail screen.
+
+Requirements: - "I parked here" reduces free spaces by 1. - "I left"
+increases free spaces by 1. - Free spaces can never go below 0 or above the
+total number of spaces. - Every successful press sets the last update time
+to the current time. - A user can press "I parked here" only once per car
+park, until they press "I left" for the same car park (stored in
+localStorage). - "I left" is enabled only when the user is marked as parked
+at that car park (// ASSUMPTION). - A disabled button is grey and not
+clickable. - The rules are also checked inside the logic functions. - The
+card, the overview and the map marker update immediately.
+
+3.5.  SEARCH, SORTING AND FILTERING
+
+Requirements: - Search by car park name, city or address, updating as the
+user types. The search ignores accents (typing "skofja" finds "Škofja
+Loka"). - Filter by region with a select (default: all regions). - Sort by
+most free spaces, by name (A–Z) or by nearest to the user. - Filter chip
+"Only cheap": price under 1 EUR per hour. - Filter chip "Only free": at
+least 1 free space. - Search, region, filters and sorting work together. -
+Controls are sticky at the top of the list, not in a modal. - Region, sort
+mode and the two chips are saved in localStorage. The search text is not
+saved. - The list and the map always show the same filtered car parks.
+
+3.6.  NEAREST CAR PARK
+
+Requirements: - A button "Use my location" asks for the browser location
+with the standard Geolocation API. - After permission is granted, show the
+distance in km on every card, enable the sort option "Nearest to me" and
+select it. - Show the user's position on the map. - If permission is denied
+or location is not available, show a short helpful message and keep
+everything else working. - The location is kept only in memory and is never
+saved or sent anywhere.
+
+3.7.  CAR PARK DETAILS
+
+Every car park must have an individual detail view.
+
+Display: - Name, city, region and address. - Total spaces, free spaces and
+occupancy bar. - Price per hour and opening hours. - Last update time and
+colour status badge. - Distance, if the location is known. - The same two
+report buttons.
+
+Requirements: - Tapping the top part of a car park card opens the detail
+view. - Include a link "Open in maps" that opens the car park location in
+the phone's maps app (plain URL link with latitude and longitude). -
+Include a "Back" button that returns to the list. - The detail view is part
+of the same page: store the selected car park ID in App state. Do NOT use a
+routing library.
+
+3.8.  MAP AT THE BOTTOM
+
+Show a map of Slovenia at the bottom of the page, visible on both the list
+and the detail screen.
+
+Requirements: - Use Leaflet with OpenStreetMap tiles and the required
+attribution. - One marker per visible car park, coloured with the status
+colour and showing the number of free spaces. - Tapping a marker opens a
+small popup with name, "X / Y free", status label and a "View details"
+button. - Each card has a "Show on map" button that scrolls to the map and
+zooms to that car park. - When the filtered list changes, the map zooms to
+fit the visible car parks. - The selected car park is highlighted (larger
+marker). - Zoom buttons are available, scroll-wheel zoom is off so the page
+can scroll normally. - The map follows the dark theme. - Create the map
+once and clean it up when the component is removed. Do not create the map
+inside the render.
+
+3.9.  OUTDATED REPORTS
+
+Requirements: - Reports older than 2 hours are treated as outdated. -
+Outdated car parks show the grey badge "No recent reports" instead of a
+colour status, on the card, in the overview and on the map. - The "X / Y
+free" text is still displayed.
+
+3.10. PERSISTENT DATA
+
+Requirements: - All data (free spaces, last update time, the user's own
+parked status, region, sort and filter settings) stays saved in localStorage
+after closing the app. - Use useEffect to save the state whenever it
+changes. - Handle invalid or missing stored data safely. - Do not add a
+reset button to the interface. - A short note at the bottom says that the
+data is demo data and that reports are stored only on this device.
+
+ADDITIONAL DATA REQUIREMENTS
+
+Define a consistent TypeScript data structure.
+
+Parking (static data from JSON): - id, name, city, region, address, lat, lng,
+totalSpaces, pricePerHour, openingHours.
+
+ParkingState (saved in localStorage under the key "parkingState"): -
+parkings: array of { id, freeSpaces, lastUpdate }, where lastUpdate is a
+timestamp in milliseconds or null. - userParked: object { parkingId:
+true/false }. - ui: { sortMode, onlyCheap, onlyFree, region }.
+
+Static car park data is NOT duplicated in the saved state. The application
+joins the two by ID when rendering, and adds distance when the location is
+known.
+
+Types: SortMode ("mostFree", "name" or "nearest"), ParkingStatus ("free",
+"fillingUp", "full" or "outdated"), Coordinates { lat, lng }.
+
+FINAL REQUIREMENTS
+
+-   Implement all functionalities included in the current development scope.
+-   Do not add features that are not listed in this document.
+-   Ensure all implemented features work correctly and saved data persists after refreshing the browser.
+-   Keep the application simple and intuitive.
+-   Make sure every button and control works.
+-   Avoid features outside the defined scope.
+-   Do not install additional dependencies except Leaflet and @types/leaflet.
+-   Follow the specified technology stack and constraints.
+-   Keep the code understandable for a beginner learning React and
+    TypeScript.
+-   If something is unclear, choose the simplest option and add a comment
+    "// ASSUMPTION: ...".
+-   Test each functionality individually before considering the
+    application complete.
+
+The priority is a fully functional, reliable and professional-looking
+application rather than unnecessary visual complexity.
+
+---
+
+# 4. CODE STRUCTURE AND REACT FUNDAMENTALS
+
+Organize and implement Parking SI using a clear, reusable React component structure.
+
+The application should demonstrate fundamental React and TypeScript concepts in a simple and understandable way.
+
+### Component architecture
+
+Define at least five main components and explain the responsibility of each component.
+
+Suggested components for Parking SI:
+
+- App: manages the main application state and coordinates the application.
+- Header: displays the application name and logo mark.
+- Overview: displays total free spaces and the segmented status bar.
+- ControlsBar: displays search, region, sort and filter controls.
+- ParkingCard: displays an individual car park and its available actions.
+- ParkingDetails: displays complete car park information.
+- MapView: displays the map and the markers.
+- StatusBadge, OccupancyBar, ParkingButtons: small reusable parts.
+
+Suggested non-component files (plain TypeScript, no JSX):
+
+- types.ts: all interfaces and types.
+- storage.ts: the only file that reads or writes localStorage (loadState, saveState, resetState).
+- parkingLogic.ts: pure functions without React or DOM access: getStatus, parkHere, leave, sortParkings, filterParkings, formatTimeAgo, summarizeParkings, distanceInKm, and similar. Each function returns a NEW value and never changes its input.
+
+Add a short comment above every function explaining what it does. Keep each function under 25 lines.
+
+### State management
+
+- Use useState for interactive application data.
+- Keep the main application state in App where appropriate.
+- Pass data and callbacks to child components through props.
+- Avoid unnecessary duplicated state (derive the visible list, the overview and the map markers from the saved state).
+- Keep state updates predictable and easy to understand.
+- Data flow: a button click in a component calls a callback from App, App calls a function from parkingLogic.ts, which returns the new state, App updates its state, and the state is saved through storage.ts. Components never change the state directly.
+
+### Effects and persistence
+
+- Use useEffect when necessary for saving data to localStorage and for the map.
+- Specify correct effect dependencies.
+- Avoid unnecessary repeated effects.
+- Clean up the map and any listeners that are introduced.
+- Do not introduce artificial timers or intervals when they are not needed by the application.
+
+### TypeScript
+
+- Define appropriate interfaces and types for parkings, state, filters, coordinates and component props.
+- Use descriptive variable and function names in English.
+- Avoid using any.
+- Keep types consistent throughout the application.
+
+### Code organization
+
+- Use reusable components with clear responsibilities.
+- Keep the code readable and beginner-friendly.
+- Avoid unnecessary abstractions and duplicated logic.
+- Explain the main components, their responsibilities, stored data and how information flows between components.
+
+The priority is to demonstrate a clear understanding of React fundamentals rather than unnecessarily complicated architecture.
+
+---
+
+# 5. DESIGN AND USER INTERFACE
+
+Develop a consistent, modern and responsive design for Parking SI using Tailwind CSS utility classes and CSS variables for the theme.
+
+Use concrete and measurable design instructions instead of vague descriptions such as "make it look beautiful".
+
+### Design identity
+
+- Logo mark: a rounded square with the letter P in the header, next to the name "Parking SI". No emoji and no icon library.
+- Overview block: dark navy (#0B1F3A) with white text, the big free-spaces number (at least 48px, bold, tight letter spacing) and a 12px high segmented bar.
+- Accent blue: #2563EB for main buttons, links and active chips.
+- Status colours (used ONLY for status badges, occupancy bars, the segmented bar and map markers): green #22C55E, orange #F59E0B, red #EF4444, grey #9CA3AF.
+- Light theme: page #F3F5F9, cards #FFFFFF, text #0F172A, muted text #5B6577, lines #E3E8F0.
+- Dark theme (automatic with prefers-color-scheme): page #0B1220, cards #131C2E, text #E8EDF5, muted text #9AA7BC, lines #24304A.
+- Clear, readable system sans-serif typography. Use tabular numbers for free spaces, prices and distances.
+
+### Layout and spacing
+
+- Mobile-first, target screen 390 x 844 px. Content max-width 1024 px, centred.
+- Follow a consistent spacing system based on 4px increments.
+- Cards: rounded corners 20px, 1px border in the line colour, subtle shadow, 16px padding, 12px gap. Cards in two columns from 768 px width.
+- Car park name 18px bold, free spaces 24px bold, other text 14px.
+- Occupancy bar: 8px high, rounded, filled with the status colour up to the free percentage.
+- Maintain a clear visual hierarchy between name, free spaces and secondary information.
+- Keep the interface uncluttered and easy to navigate.
+
+### Buttons and controls
+
+- "I parked here" and "I left": side by side, each at least 48px high, full half-width, border-radius 12px.
+- "I parked here" is filled blue; "I left" is outlined blue.
+- A disabled button is grey and not clickable.
+- Search field, selects and chips are at least 44px high. Active chips are filled blue and use aria-pressed.
+- Controls are sticky, with a slightly transparent blurred background, and stay compact on mobile (search on one row, the other controls in one horizontally scrollable row).
+- Use real button elements with descriptive labels.
+
+### Map
+
+- Rounded corners 20px, height 360px on mobile and 480px on larger screens.
+- Round markers with the free-space number inside, white border, status colour fill; the selected marker is larger.
+- The map must not cover the sticky controls (own stacking context).
+
+### Responsive design
+
+- Ensure the application works on mobile, tablet and desktop screens.
+- Do not hide important functionality on smaller screens.
+- Keep buttons and interactive elements comfortable to use on touch screens.
+- Maintain readable text and appropriate spacing on mobile devices.
+
+### Visual consistency
+
+- Keep header, overview, buttons, cards, controls and map visually consistent.
+- Use clear visual indicators for free, filling up, full and outdated car parks, always with a text label.
+- Visible keyboard focus on every interactive element.
+- No animations except a 150 ms colour transition on button press.
+
+### Design quality
+
+Prioritize accessibility, readability, simplicity and usability.
+
+Do not introduce unnecessary animations, decorative elements or complicated visual effects.
+
+Make design decisions that support the application's purpose.
+
+---
+
+# 6. APPLICATION PURPOSE AND CODE QUALITY
+
+Ensure that Parking SI has a clearly defined purpose and that the implementation demonstrates good programming practices.
+
+### Application purpose
+
+Parking SI is a crowd-sourced parking availability tracker designed to help everyday drivers and tourists in Slovenia see roughly how many free spaces are left in a car park before they drive there, and where those car parks are.
+
+It is intended for people of different ages, genders and levels of technical experience, including users with limited experience using technology.
+
+This application is a university project for the course Mobile Technologies, built by a student who is learning web development. It must be easy to read, understand and extend later (for example, adding more car parks or a real backend that shares reports between users).
+
+### Code quality requirements
+
+Keep the code clean and readable — this will be used to teach React fundamentals, so prefer clarity over cleverness.
+
+- Use descriptive variable, function and component names in English.
+- Prefer simple and understandable logic.
+- Keep components focused on their responsibilities.
+- Avoid unnecessary abstractions.
+- Avoid duplicated code.
+- Use appropriate TypeScript interfaces and types.
+- Keep state management simple and predictable.
+- Handle invalid inputs and empty states appropriately.
+- Preserve existing functionality when introducing changes.
+- Avoid unnecessary packages and dependencies.
+- Add a short comment above every function. Keep each function under 25 lines.
+
+### Reliability and maintainability
+
+- Ensure car park information persists after refreshing the browser.
+- Ensure localStorage data is handled consistently and only through storage.ts.
+- Never allow free spaces below 0 or above the total number of spaces.
+- Ensure all buttons and controls perform their intended actions.
+- Keep the application working if the map tiles, the location or localStorage are not available.
+- Keep the application easy to understand and improve in the future.
+
+### Success criteria
+
+The application should be considered successful when:
+
+1. The overview and the list show car parks from across Slovenia with correct "X / Y free", colour status and last update time.
+2. Users can press "I parked here" and "I left", with correct limits and the one-report-per-user rule.
+3. Users can search, filter by region, sort (including nearest) and use the cheap and free filters together.
+4. The detail view shows all required information, the "Open in maps" link works and "Back" returns to the list.
+5. The map at the bottom shows a coloured marker for every visible car park, popups work and "Show on map" zooms to the car park.
+6. Reports older than 2 hours show "No recent reports" in grey everywhere.
+7. All data, including the user's own parked status, region and sort and filter settings, persists after refreshing the browser.
+8. The interface looks modern and professional in light and dark theme, and is usable with one hand on mobile and also works on desktop.
+9. The application passes its build and lint checks.
+10. The implementation remains readable and understandable for someone learning React and TypeScript.
+
+After the build, provide a checklist of all functionalities 3.1 to 3.10, each marked "done" or "not done", and briefly explain the main components, their responsibilities, the data stored in localStorage and how information flows between components.
+
+The priority is a reliable, accessible and understandable application rather than unnecessary complexity.
