@@ -211,3 +211,113 @@ Keep the code clean, readable and well-organized. Use clear component separation
 Prioritize functionality, usability and maintainability over unnecessary complexity. Make sure the timer, rewards, pet progress and statistics work consistently and that user data is preserved when the application is reopened.
 
 **Important:** Implement the specified features without adding unnecessary functionality or changing the overall design and purpose of the application.
+=============
+
+# Version 2 – Application Improvements
+
+## 1. New and Improved Functionality
+
+The second version of Little Paws introduces several improvements to the original application.
+
+### Study Statistics
+A new Study Statistics section has been added. It displays:
+- Total completed focus time.
+- Total number of successfully completed focus sessions.
+
+Both statistics are automatically updated when a focus session is fully completed and saved in localStorage. Paused or abandoned sessions are not counted.
+
+### Improved Visual Design
+The application interface has been redesigned to create a more elegant and modern productivity experience.
+
+The updated design includes:
+- A warm ivory background with dusty rose accents and muted brown text.
+- A more prominent and visually refined timer.
+- Improved layout, spacing and card design.
+- Modern buttons and controls.
+- Separate and visually consistent statistics cards.
+- A responsive layout for different screen sizes.
+
+### Improved Virtual Pet Reactions
+Mochi now has more noticeable visual reactions to the user's actions.
+
+When the user selects Give Up:
+- Mochi immediately displays a sad expression.
+- A short visual animation emphasizes the reaction.
+- After 2.5 seconds, Mochi returns to an appearance based on his current health and happiness.
+
+His health and happiness also influence his mood outside this temporary reaction.
+
+All existing health and happiness penalties remain unchanged.
+
+## 2. Updated Development Prompt – Version 2
+
+Improve the existing Little Paws React application while preserving all original functionality.
+
+The application must continue to use React, TypeScript and Vite, without adding unnecessary dependencies or changing the existing technology stack.
+
+### 2.1 Study Statistics
+
+Add a Study Statistics section displaying:
+- Total completed focus time.
+- Total number of successfully completed focus sessions.
+
+Update these values only when a focus session is fully completed. Paused or abandoned sessions must not count.
+
+Save both statistics in localStorage so they remain available after refreshing or reopening the application.
+
+### 2.2 Visual Redesign
+
+Improve the existing interface with a more elegant and modern productivity-app aesthetic.
+
+Use:
+- Warm ivory as the main background.
+- Dusty rose as an accent colour.
+- Muted brown and white for text and interface elements.
+- Cleaner typography, refined spacing and modern cards.
+- A more prominent and visually interesting timer.
+- Separate and visually consistent statistics cards.
+
+Keep the interface responsive and suitable for both laptops and mobile devices.
+
+The redesign should be noticeable while preserving the original identity and purpose of Little Paws.
+
+### 2.3 Improved Mochi Reactions
+
+Improve the virtual pet's visual reactions.
+
+Mochi must:
+- React immediately to the Give Up action with a visibly sad expression and a brief animation.
+- Return after 2.5 seconds to an appearance corresponding to his current health and happiness.
+- Reflect low health or happiness through his appearance and mood.
+- Visually improve when his health and happiness increase.
+
+Preserve the existing health and happiness mechanics and penalties.
+
+### 2.4 Preservation of Existing Functionality
+
+Keep all original features working correctly:
+- Pomodoro focus and break timer.
+- Pause, resume and Give Up controls.
+- Automatic break sessions and sound notifications.
+- Mochi's health, happiness, name and progress.
+- Coins and reward system.
+- Pet Store and purchased items.
+- Custom focus and break durations.
+- Settings menu.
+- localStorage persistence.
+
+Do not remove existing features or unnecessarily rewrite the application.
+
+### 2.5 Code Quality and Testing
+
+Keep the existing project structure and technologies.
+
+Avoid unnecessary dependencies and prioritize simple, maintainable code.
+
+After implementing the improvements:
+- Check that all existing features still work.
+- Verify that Study Statistics update and persist correctly.
+- Verify that Mochi reacts correctly to Give Up.
+- Run a production build and resolve any errors.
+
+The final result should be a more polished and user-friendly version of Little Paws while maintaining the original application's purpose and functionality.
