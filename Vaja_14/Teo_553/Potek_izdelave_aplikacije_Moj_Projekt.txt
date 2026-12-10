@@ -1,0 +1,346 @@
+PODROBEN POTEK IZDELAVE MOBILNE APLIKACIJE »MOJ PROJEKT«
+Predmet: Mobilne tehnologije
+Različica aplikacije: 1.1
+Stanje projekta: 10. 12. 2026
+
+NAMEN DOKUMENTA
+V nadaljevanju je po korakih opisan razvoj moje aplikacije »Moj Projekt«, od začetne ideje in priprave strukturiranega prompta do delujoče aplikacije za Android. Opis zajema izbiro tehnologij, programiranje s pomočjo umetne inteligence, razvoj spletne različice, pripravo Android projekta, odpravljanje napak, dodajanje funkcij in varnostno preverjanje. Postopek je napisan v prvi osebi, da ga lahko uporabim pri predstavitvi profesorju.
+
+======================================================================
+1. ZAČETNA IDEJA IN OPREDELITEV PROBLEMA
+======================================================================
+- Najprej sem razmišljal, kakšna mobilna aplikacija bi mi dejansko koristila pri vsakodnevnem delu.
+- Odločil sem se za aplikacijo, namenjeno domačim in delavniškim projektom, pri katerih je treba načrtovati delo, pripraviti material, beležiti stroške in spremljati izvedbo.
+- Idejo sem poimenoval »Moj Projekt«.
+- Glavna težava, ki jo rešuje aplikacija, je nepreglednost: pri več projektih so lahko podatki o materialu, opravljenih delih, merah in stroških razpršeni po zapiskih ali različnih datotekah.
+- Osnovni cilj je bil te informacije združiti na enem mestu, tako da lahko odprem projekt in takoj vidim, kaj je že opravljeno in kaj še manjka.
+
+======================================================================
+2. PRIPRAVA OSNOVNEGA OPISA APLIKACIJE
+======================================================================
+- Napisal sem kratek opis predlagane aplikacije in opredelil njene uporabnike: ljudi, ki sami izdelujejo, popravljajo ali izboljšujejo različne izdelke.
+- Kot osnovne funkcije sem določil ustvarjanje projektov, seznam potrebnega materiala, izračun stroškov, faze dela z označevanjem napredka ter zapiske za mere in opažanja.
+- Že na začetku sem želel preprost in razumljiv vmesnik, ne preobsežne aplikacije s številnimi nepotrebnimi funkcijami.
+- Določil sem tudi obseg prve različice oziroma MVP (minimum viable product): najprej morajo pravilno delovati bistvene funkcije, šele nato pridejo dodatne možnosti.
+
+======================================================================
+3. IZDELAVA STRUKTURIRANEGA PROMPTA PO NAVODILIH PROFESORJA
+======================================================================
+- Na podlagi gradiva pri predmetu Mobilne tehnologije sem pripravil strukturiran prompt – natančen opis, kaj naj programska rešitev vsebuje in kako naj bo izdelana.
+- Prompt sem razdelil na šest zahtevanih delov:
+  1) Cilj in ton: kaj aplikacija dela, komu je namenjena in kakšen občutek naj daje pri uporabi.
+  2) Tehnološki sklad in omejitve: uporabljene tehnologije ter česa se ne sme dodajati.
+  3) Funkcionalnosti: konkretno opisana in preverljiva dejanja uporabnika.
+  4) Zgradba kode: organizacija projekta, datotek in komponent.
+  5) Oblikovanje: barve, razmiki, velikosti elementov in prilagajanje zaslonom.
+  6) Namen in kakovost: berljivost kode, pravilnost delovanja in možnost nadaljnje nadgradnje.
+- Najprej sem pripravil prve tri korake, nato sem prompt razširil še s koraki 4–6.
+- Pri dopolnjevanju sem primerjal svoj prompt s podrobnejšim vzorcem za drugo aplikacijo ter se naučil, da morajo biti zahteve napisane jasno, konkretno in preverljivo.
+- Uporabil sem ChatGPT za izboljšanje besedila, organizacije zahtev in pozneje tudi za pripravo kode. Osnovno idejo, cilje in želene funkcije sem določil sam.
+
+======================================================================
+4. IZBIRA RAZVOJNIH TEHNOLOGIJ
+======================================================================
+- Za spletni uporabniški vmesnik sem izbral React in TypeScript.
+- React omogoča izdelavo aplikacije iz več komponent, na primer seznama projektov, urejevalnika materiala in prikaza faz.
+- TypeScript pomaga preprečevati napake pri delu s podatki, ker je mogoče vnaprej določiti njihove tipe.
+- Za razvojni strežnik in sestavljanje spletne aplikacije sem uporabil Vite.
+- Za oblikovanje sem uporabil Tailwind CSS v4.
+- V prvi spletni različici sem uporabil Node.js za zaledni strežnik in datoteko JSON za shranjevanje projektov.
+- Pozneje sem za Android izbral Capacitor, ker omogoča uporabo že izdelanega React uporabniškega vmesnika v mobilni aplikaciji.
+- Za sestavljanje namestitvene datoteke APK sem uporabil Android Studio.
+
+======================================================================
+5. PRIPRAVA PODATKOVNEGA MODELA
+======================================================================
+- Določil sem, katere podatke mora vsebovati vsak projekt: enolični ID, ime, opis, datum začetka, stanje, seznam materialov, seznam faz in zapiske.
+- Material je sprva vseboval ime, količino, ceno na enoto in oznako, ali je že kupljen.
+- Faza je sprva vsebovala ime in podatek, ali je zaključena.
+- Določil sem pravila za izračun:
+  Strošek materiala = količina × cena na enoto.
+  Napredek projekta = delež zaključenih faz oziroma pozneje tudi podfaz.
+- Ta podatkovni model sem med razvojem razširil s skupinami materiala, podfazami, časom dela, urno postavko in priponkami.
+- Pomembno mi je bilo, da pri posodobitvah ostanejo uporabni stari projekti, ki še nimajo novo dodanih polj.
+
+======================================================================
+6. IZDELAVA PRVE SPLETNE RAZLIČICE
+======================================================================
+- Na podlagi prompta sem s pomočjo ChatGPT pridobil začetno programsko kodo aplikacije.
+- Aplikacija je omogočala ustvarjanje, pregled, urejanje in brisanje projektov.
+- V posameznem projektu je bilo mogoče dodajati material, urejati količine in cene ter označevati, kaj je že kupljeno.
+- Dodal sem seznam faz dela s potrditvenimi polji in prikazom odstotka napredka.
+- Dodal sem tudi razdelek za zapiske in meritve.
+- Aplikacija je bila najprej spletna: odpirala se je v brskalniku na računalniku, podatke pa je shranjeval lokalni strežnik Node.js.
+
+======================================================================
+7. POVEZAVA MED UPORABNIŠKIM VMESNIKOM IN STREŽNIKOM
+======================================================================
+- Spletni uporabniški vmesnik je komuniciral z zalednim delom prek REST API-ja.
+- Uporabil sem standardne metode HTTP:
+  GET – branje projektov;
+  POST – ustvarjanje projekta;
+  PUT – posodabljanje projekta;
+  DELETE – brisanje projekta.
+- Zaledni del je podatke zapisoval v datoteko backend/data/db.json.
+- S tem sem lahko preveril, da projekti ostanejo shranjeni tudi po osvežitvi brskalnika.
+- V aplikaciji sem predvidel tudi obravnavo napak, na primer prazno ime projekta, neveljavno količino materiala ali nedosegljiv strežnik.
+
+======================================================================
+8. UREDITEV PROJEKTA ZA ZAGON BREZ DATOTEK .BAT
+======================================================================
+- Prvo pripravljeno različico sem preuredil, da se zažene na enak način kot običajni Vite/React projekti.
+- V glavni mapi sem imel datoteko package.json, mapi src in public ter konfiguracijo za Vite.
+- Odločil sem se, da za zagon ne bom uporabljal ločenih datotek .bat.
+- V Windows sem odprl CMD v mapi projekta in izvedel:
+
+  npm install
+  npm run dev
+
+- Prvi ukaz namesti potrebne knjižnice, drugi pa zažene razvojno okolje.
+- Spletno aplikacijo sem odprl na naslovu http://localhost:5173.
+- Pri razvoju sem s tem dobil enostaven način zagona in preizkušanja sprememb.
+
+======================================================================
+9. PREIZKUS SPLETNE APLIKACIJE NA TELEFONU
+======================================================================
+- Telefon sem uporabljal kot mobilno dostopno točko, računalnik pa je bil povezan nanjo.
+- Po zagonu razvojnega strežnika sem na računalniku dobil tudi lokalni omrežni naslov aplikacije.
+- Ta naslov sem odprl v brskalniku na telefonu.
+- Sprva dostop ni deloval, zato sem preveril, ali telefon in računalnik uporabljata isto lokalno omrežje ter ali razvojni strežnik omogoča dostop z drugih naprav.
+- Ko sem odprl pravilen omrežni naslov, je aplikacija delovala tudi na telefonu.
+- Tako sem preveril odzivno oblikovanje in ugotovil, da je uporabniški vmesnik mogoče uporabljati na majhnem zaslonu.
+- Slabost te rešitve je bila, da je moral računalnik ostati prižgan, saj se je na njem izvajal strežnik.
+
+======================================================================
+10. ODLOČITEV ZA SAMOSTOJNO ANDROID APLIKACIJO
+======================================================================
+- Želel sem, da lahko aplikacijo uporabljam brez brskalnika, prižganega računalnika in internetne povezave.
+- Zato sem se odločil obstoječi spletni del pretvoriti v pravo Android aplikacijo.
+- Uporabil sem Capacitor, ki spletni uporabniški vmesnik zapakira v Android aplikacijo z uporabo Android WebView.
+- Prednost tega pristopa je, da sem lahko ohranil večino že pripravljene kode React, TypeScript in CSS.
+- Najpomembnejša sprememba je bila zamenjava shranjevanja podatkov: namesto računalniškega strežnika jih Android različica shranjuje neposredno na telefonu.
+
+======================================================================
+11. PRILAGODITEV SHRANJEVANJA ZA DELOVANJE BREZ INTERNETA
+======================================================================
+- V mobilni različici aplikacija ne potrebuje povezave do Node.js strežnika.
+- Za lokalno delo z datotekami sem uporabil funkcionalnost Capacitor Filesystem.
+- Projekti in povezani podatki se shranjujejo v shrambo aplikacije na telefonu.
+- Zagotovil sem, da se podatki ob zaprtju in ponovnem odprtju aplikacije znova naložijo.
+- Upošteval sem tudi, da se podatkov ne sme izgubiti ob navadni posodobitvi aplikacije.
+- Pri pripravi Android različice sem ohranil osnovne funkcionalnosti spletne aplikacije in dodal možnost uvoza podatkov iz prejšnje različice, kadar je bila na voljo ustrezna datoteka.
+
+======================================================================
+12. PRVA VEČJA NADGRADNJA FUNKCIONALNOSTI
+======================================================================
+- Želel sem, da so projekti podrobneje razdeljeni, zato sem pri glavnih fazah dela dodal možnost ustvarjanja podfaz.
+- Primer: faza »Obdelava lesa« lahko vsebuje podfaze »Razrez«, »Brušenje« in »Lakiranje«.
+- Za material sem uvedel skupine in podskupine, da je mogoče večje sezname materiala organizirati pregledneje.
+- Določil sem tudi, kako se ob podfazah izračunava napredek projekta in kako se iz skupin materiala seštevajo stroški.
+- Dodal sem možnost pripenjanja fotografij posameznemu projektu.
+- Aplikacijo sem razširil tako, da se bolje prilagaja različnim velikostim zaslona.
+
+======================================================================
+13. PRILAGODITEV UPORABNIŠKEGA VMESNIKA
+======================================================================
+- Na računalniku sem želel izkoristiti celoten zaslon, ne le ozkega stolpca na sredini.
+- Dodal sem levi stranski meni, kjer je seznam vseh projektov in možnost hitrega preklapljanja med njimi.
+- Na telefonu se stranski meni prilagodi manjšemu zaslonu in se odpre po potrebi.
+- Dodal sem različne načine postavitve projektov: mrežni, seznamski in kompaktni prikaz.
+- Omogočil sem izbiro velikosti kartic projektov in prikaza podrobnosti.
+- Pri oblikovanju sem preverjal, ali so gumbi, obrazci in besedilo dovolj veliki za upravljanje s prstom.
+
+======================================================================
+14. PRIPRAVA PROJEKTA ZA ANDROID STUDIO
+======================================================================
+- Na računalnik sem namestil Android Studio.
+- Namestil sem potrebne Android SDK platforme in razvojna orodja, med drugim platformo Android 16 (API 36) ter Build-Tools 36.0.0.
+- Za izdelavo APK nisem potreboval Android emulatorja, ker sem imel pravi telefon za preizkušanje.
+- V mapi Android projekta sem z ukaznim pozivom izvedel:
+
+  npm install
+  npm run android:sync
+
+- Ukaz za sinhronizacijo je najprej sestavil spletni del aplikacije, nato prenesel potrebne datoteke v Android projekt in osvežil Capacitor vtičnike.
+- V Android Studiu sem odprl podmapo android znotraj projekta, ne mape .gradle in ne samo splošne nadrejene mape.
+
+======================================================================
+15. ODPRAVLJANJE NAPAK PRI NASTAVITVI ANDROID STUDIA
+======================================================================
+- Med prvo pripravo sem imel težave z nastavitvami razvojnega okolja.
+- Android Studio je pri Gradlu opozoril na neustrezno različico Jave, zato sem izbral JDK/JVM 21.
+- Pri sinhronizaciji se je pojavilo opozorilo, da pot projekta vsebuje posebne znake (na primer črko »ž« v imenu mape).
+- Zato sem celoten projekt prestavil na krajšo pot brez posebnih znakov, na primer C:\Users\HP\AndroidProjects\Moj_Projekt_Android.
+- Pri odpiranju projekta sem se naučil, da mora Android Studio odpreti mapo android, ki vsebuje ustrezne Gradle datoteke in modul app.
+- Po popravkih je bila sinhronizacija Gradla uspešna.
+
+======================================================================
+16. IZDELAVA IN NAMESTITEV PRVE APK-DATOTEKE
+======================================================================
+- Ko je Android Studio pravilno pripravil projekt, sem uporabil možnost za izdelavo APK:
+  Build → Generate App Bundles or APKs → Generate APKs.
+- Po uspešni gradnji je nastala datoteka app-debug.apk v mapi android/app/build/outputs/apk/debug.
+- APK sem s pomočjo USB povezave prenesel na telefon.
+- Android je ob namestitvi prikazal običajno opozorilo za aplikacijo, ki ni bila prenesena iz Trgovine Play; uporabil sem preverjanje Play Protect.
+- Nato sem aplikacijo namestil in odprl.
+- Uspešno se je prikazal začetni zaslon, ustvaril sem tudi preizkusni projekt.
+
+======================================================================
+17. PREIZKUS DELOVANJA BREZ INTERNETNE POVEZAVE
+======================================================================
+- Na telefonu sem preveril ustvarjanje projektov in urejanje njihovih podatkov.
+- Preizkusil sem dodajanje faz, podfaz, materiala in fotografij.
+- Preveril sem shranjevanje podatkov po zaprtju in ponovnem zagonu aplikacije.
+- Android različica je delovala brez potrebe po računalniškem strežniku in brez internetne povezave.
+- S tem je bila dosežena ena mojih glavnih zahtev: samostojna uporaba aplikacije na telefonu.
+
+======================================================================
+18. ZBIRANJE UGOTOVITEV MED UPORABO
+======================================================================
+- Aplikacijo sem začel uporabljati in opazoval, katere funkcije bi bilo smiselno izboljšati.
+- Pri skupinah materiala sem zaznal oblikovno težavo: na majhnem zaslonu so se ime skupine in drugi elementi prekrivali.
+- Ugotovil sem, da nastavitve za prikaz, velikost in podrobnosti projektov na začetnem zaslonu zavzamejo preveč prostora.
+- Želel sem tudi pripenjati datoteke, ne samo fotografij, ter izvažati in uvažati projekte kot varnostno kopijo.
+- Dodatna praktična potreba je bila beleženje časa dela in njegove vrednosti za vsako fazo ali podfazo.
+- Te ugotovitve sem zbral in iz njih pripravil zahteve za naslednjo različico.
+
+======================================================================
+19. NADGRADNJA NA RAZLIČICO 1.1
+======================================================================
+- S pomočjo ChatGPT sem pripravil posodobljeno kodo ter jo vključil v obstoječi projekt.
+- Popravil sem postavitev vrstic pri skupinah materiala, da se elementi na telefonu ne prekrivajo.
+- Nastavitve prikaza, velikosti kartic in podrobnosti sem premaknil v zgornji meni.
+- Dodal sem možnost pripenjanja različnih datotek k projektom, poleg že podprtih fotografij.
+- Dodal sem izvoz in uvoz projektov, da lahko naredim varnostne kopije in jih po potrebi obnovim ali prenesem na drugo napravo.
+- Odstranil sem nepotrebno oznako »Deluje brez interneta«; možnost uporabe brez povezave je kljub temu ostala.
+- Android projekt sem posodobil na versionName 1.1 in versionCode 2.
+
+======================================================================
+20. DODAJANJE ČASA DELA IN URNE POSTAVKE
+======================================================================
+- Vsaki fazi in podfazi sem dodal polje za trajanje v obliki ure:minute (h:min).
+- Dodal sem polje za vrednost dela oziroma urno postavko v EUR/h.
+- Aplikacija izračuna strošek dela iz vnesenega časa in urne postavke.
+- Primer: brušenje traja 1 uro in 30 minut, urna postavka je 15 EUR/h.
+  Izračun: 1,5 h × 15 EUR/h = 22,50 EUR.
+- Stroški dela se vključijo v pregled skupnih stroškov projekta skupaj s stroški materiala.
+- Funkcija omogoča realnejšo oceno, koliko me posamezni projekt dejansko stane.
+
+======================================================================
+21. PRENOS POPRAVKOV V OBSTOJEČI ANDROID PROJEKT
+======================================================================
+- Namesto ustvarjanja povsem nove aplikacije sem uporabil posodobitev obstoječega projekta.
+- Novo kodo sem prekopiral v mapo projekta na računalniku.
+- V CMD sem ponovno izvedel:
+
+  npm install
+  npm run android:sync
+
+- Tako sem posodobil spletne datoteke in jih ponovno pripravil za Android.
+- Pri posodabljanju sem pazil, da ostane enak identifikator aplikacije in isti podpis za razvojno APK, saj Android drugače lahko zavrne namestitev posodobitve čez obstoječo aplikacijo.
+- Pomemben cilj je bil, da ob posodobitvi ne izgubim že shranjenih projektov na telefonu.
+
+======================================================================
+22. POPRAVEK NAPAKE PRI GRADNJI RAZLIČICE 1.1
+======================================================================
+- Po sinhronizaciji Gradla izdelava APK sprva ni uspela.
+- Android Studio je opozoril na zastarelo nastavitev ProGuard v build.gradle.
+- V datoteki android/app/build.gradle sem zamenjal:
+
+  getDefaultProguardFile('proguard-android.txt')
+
+  z:
+
+  getDefaultProguardFile('proguard-android-optimize.txt')
+
+- Po shranjevanju sem ponovno izvedel sinhronizacijo in gradnjo.
+- Android Studio je nato prikazal uspešno izdelavo APK.
+- S tem sem se naučil, da lahko težave pri sestavljanju aplikacije izvirajo tudi iz konfiguracije Gradla, ne samo iz programske kode uporabniškega vmesnika.
+
+======================================================================
+23. NAMESTITEV POSODOBITVE NA TELEFON
+======================================================================
+- Novo datoteko app-debug.apk sem prenesel na telefon.
+- Ker je bila na telefonu že stara APK datoteka z enakim imenom, sem pri kopiranju izbral zamenjavo datoteke.
+- Nato sem novo APK namestil čez že nameščeno aplikacijo, brez odstranitve stare.
+- Posodobitev je uspela, aplikacija pa se je normalno odprla.
+- Preveril sem, da nove funkcije delujejo.
+- Posebej sem preizkusil izvoz in uvoz projektov; oba postopka sta uspela.
+
+======================================================================
+24. PREVERJANJE RANLJIVOSTI NPM PAKETOV
+======================================================================
+- Med posodabljanjem je npm opozoril na tri znane ranljivosti v nameščenih odvisnostih.
+- Z ukazom npm audit sem preveril, katere knjižnice so povezane z opozorili.
+- Uporabil sem npm audit fix, s čimer sta bili odpravljeni dve ranljivosti.
+- Preostala ranljivost je bila povezana s knjižnico tar, ki jo uporablja razvojno orodje @capacitor/cli.
+- Z ukazom npm explain tar sem preveril, od kod prihaja ta odvisnost.
+- V package.json sem dodal nastavitev overrides, ki je zahtevala različico tar 8.1.5:
+
+  npm pkg set "overrides.tar=8.1.5"
+  npm install
+  npm audit
+
+- Po spremembi je npm audit izpisal 0 zaznanih ranljivosti.
+- Ponovno sem izvedel npm run android:sync in preveril, da se Android projekt še vedno uspešno pripravi.
+- Razumem, da rezultat 0 ranljivosti pri npm audit ne pomeni popolnega varnostnega pregleda celotne Android aplikacije.
+
+======================================================================
+25. PRVI PREGLED VARNOSTI KODE
+======================================================================
+- Pripravil sem arhiv izvorne kode in ga uporabil za pregled možnih varnostnih pomanjkljivosti.
+- Pregled je obravnaval shranjevanje podatkov, Android dovoljenja, deljenje datotek, uvoz/izvoz in nastavitve razvojnega strežnika.
+- Med priporočili so bili omejitev obsega datotek, ki jih sme Android deliti, previdnost pri uvozu zelo velikih ali poškodovanih datotek in zaščita izvoženih varnostnih kopij.
+- Ugotovil sem, da je tveganje drugačno pri osebni uporabi kot pri javno dostopni aplikaciji.
+- Aplikacijo trenutno uporabljam le sam, na svojem telefonu in računalniku, zato nameravam izboljšave izvajati postopno.
+- Podrobnejši pregled same APK in dodatne varnostne popravke sem načrtoval za prihodnjo različico.
+
+======================================================================
+26. VAROVANJE IZVORNE KODE IN PODATKOV
+======================================================================
+- Med kopiranjem celotnega Android projekta sem naletel na napako Windows »Destination Path Too Long«.
+- Razlog so bile dolge poti v začasnih mapah Gradle in node_modules.
+- Naučil sem se, da pri varnostni kopiji izvorne kode ni treba vključiti vseh ponovno ustvarljivih razvojnih datotek.
+- Pomembno je ohraniti predvsem src, android, public, package.json, package-lock.json in konfiguracijske datoteke.
+- Razvojne knjižnice lahko ponovno namestim z npm install, spletni/Android projekt pa ponovno pripravim z npm run android:sync.
+- Ločeno od kopije izvorne kode moram hraniti tudi izvožene projekte in priponke iz telefona.
+- Pri pripravi dolgoročnih posodobitev je pomembno ohraniti tudi podpisni ključ oziroma pravilno strategijo podpisovanja APK.
+
+======================================================================
+27. KONČNO STANJE APLIKACIJE
+======================================================================
+- Trenutna različica je Moj Projekt 1.1.
+- Aplikacija je nameščena na mojem Android telefonu in deluje brez internetne povezave.
+- Omogoča ustvarjanje in urejanje projektov, materialov, skupin materiala, faz in podfaz.
+- Omogoča beleženje časa dela, urne postavke in izračun stroškov.
+- Podpira fotografije in druge priponke ter zapiske in meritve.
+- Vsebuje izbiro postavitve projektov in navigacijski meni.
+- Izvoz in uvoz projektov sem preizkusil in oba delujeta.
+- Spletno razvojno različico lahko še naprej uporabljam oziroma razvijam na računalniku.
+- Za osebno uporabo imam delujoč izdelek; dodatne izboljšave in podrobnejši varnostni pregled ostajajo del nadaljnjega razvoja.
+
+======================================================================
+28. KAJ SEM SE PRI RAZVOJU NAUČIL
+======================================================================
+- Pomembnosti natančnega strukturiranega prompta: jasne zahteve zmanjšajo število napak in nepotrebnih funkcij.
+- Razlike med sprednjim delom, zalednim delom in trajnim shranjevanjem podatkov.
+- Uporabe React komponent in tipov TypeScript.
+- Namestitve odvisnosti in zagona projekta z npm v CMD.
+- Povezovanja naprav prek lokalnega omrežja in prilagajanja vmesnika različnim velikostim zaslonov.
+- Pretvorbe spletne aplikacije v Android projekt s Capacitorjem.
+- Uporabe Android Studia, Gradla, SDK-ja in izdelave APK.
+- Odpravljanja napak zaradi poti do projekta, različic Jave in zastarelih nastavitev Gradla.
+- Razlike med varnostnim pregledom odvisnosti in širšim pregledom mobilne aplikacije.
+- Pomena preizkušanja dejanske uporabe, izdelave varnostnih kopij in ohranjanja podatkov pri nadgradnjah.
+- Tega, da lahko z umetno inteligenco hitreje izdelam prototip, vendar moram sam preveriti rezultat, razumeti ključne odločitve in praktično preizkusiti delovanje.
+
+======================================================================
+29. NAČRT ZA NASLEDNJE RAZLIČICE
+======================================================================
+- Podrobneje bom preveril varnostne nastavitve Android aplikacije in deljenja datotek.
+- Dodatno bom preizkusil uvoz poškodovanih ali zelo velikih varnostnih kopij.
+- Preveril bom možnost varnejšega izvoza osebnih podatkov in priponk.
+- Pred morebitno širšo distribucijo bom pripravil ustrezno podpisano izdajo release in opravil dodatne preizkuse.
+- Nadaljeval bom z izboljšavami na podlagi dejanskih potreb pri svojih projektih, pri tem pa ohranil preprostost aplikacije.
+
+======================================================================
