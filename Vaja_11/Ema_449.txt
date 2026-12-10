@@ -128,3 +128,94 @@ This application is a student project designed to demonstrate basic React and Ty
 - The application should help users quickly find the cheapest products and save money on everyday shopping.
 
 The final result should be a simple, functional, and visually attractive shopping comparison app that is easy to understand and use.
+
+## Step 7: Application Update – SmartSave 2.0
+
+Update the existing SmartSave application by improving its functionality, visual design, and user experience.
+
+Do not rebuild the application from scratch. Preserve all existing working features and extend the current code.
+
+### 7.1. Product Categories and Filters
+
+- Organize products into categories such as dairy products, bakery products, fruit and vegetables, beverages, sweets, meat, and other groceries.
+- Allow users to filter products by category and store.
+- Add an option to display only discounted products.
+- Allow users to sort products by price, product name, and discount percentage.
+- Add a button to reset all filters.
+
+### 7.2. Favorite Products
+
+- Add a heart icon to each product card.
+- Allow users to add and remove products from their favorites.
+- Create a section where users can view their favorite products.
+- Save favorite products in localStorage.
+
+### 7.3. Shopping Budget
+
+- Allow users to enter their shopping budget in euros.
+- Display the total shopping cost and remaining budget.
+- Use green when the shopping cost is within the budget.
+- Use red when the shopping cost exceeds the budget.
+- Display a simple progress bar showing how much of the budget has been used.
+- Save the budget in localStorage.
+
+### 7.4. Discount Expiration
+
+- Display the number of days remaining until each active discount expires.
+- Display a special message when a discount expires today or tomorrow.
+- Automatically hide expired discounts from promotional sections.
+- Continue using regular prices when discounts are no longer active.
+
+### 7.5. Smart Shopping Optimization
+
+- Calculate the cheapest total price when purchasing all products in one store.
+- Calculate the cheapest possible total price when purchasing individual products across different stores.
+- Display which store offers the lowest price for each product.
+- Compare both shopping options and display the potential additional savings.
+- Respect product quantities when calculating total prices.
+
+### 7.6. Improved Shopping List
+
+- Add a checkbox next to each shopping list item.
+- Allow users to mark products as purchased.
+- Display the number of purchased and remaining products.
+- Add an option to remove all purchased products.
+- Add a confirmation message before clearing the entire shopping list.
+- Save purchased item statuses in localStorage.
+
+### 7.7. Improved Home Page
+
+- Display the best available discounts.
+- Add a section for discounts that are ending soon.
+- Add a quick overview of the shopping list.
+- Display the number of products currently on the shopping list.
+- Provide quick access to favorite products and product categories.
+
+### 7.8. Visual Design Improvements
+
+- Add a fixed bottom navigation bar for mobile devices.
+- Use simple and consistent navigation icons without installing additional packages.
+- Improve product cards with clearer prices, discount labels, and action buttons.
+- Improve spacing, typography, and visual hierarchy.
+- Maintain the existing green and white color scheme.
+- Ensure that the bottom navigation does not cover page content.
+- Keep the interface responsive and optimized for mobile screens.
+- Display clear and friendly empty-state messages.
+
+### 7.9. Technical Requirements
+
+- Continue using React, TypeScript, Vite, and Tailwind CSS v4.
+- Do not install additional packages.
+- Do not use external APIs.
+- Continue using manually entered fictional sample data.
+- Ensure that sample discount dates allow active and expired discounts to be demonstrated.
+- Extend the existing TypeScript interfaces where necessary.
+- Do not use the `any` type.
+- Reuse existing components whenever possible.
+- Add new components only when necessary.
+- Keep the entire application in Slovenian.
+- Preserve all existing working functionality.
+- Ensure that all new and existing buttons, filters, calculations, and navigation elements work correctly.
+- Keep the code simple, readable, and suitable for a student project.
+
+The final result should be an improved version of SmartSave that provides a more personalized, practical, and visually attractive shopping experience while maintaining simplicity and ease of use.

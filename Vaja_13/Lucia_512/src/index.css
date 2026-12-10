@@ -1,0 +1,9 @@
+html {
+  min-width: 320px;
+  min-height: 100%;
+  background: #f7f3eb;
+}
+
+#root {
+  min-height: 100vh;
+}
