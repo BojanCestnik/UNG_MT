@@ -1,4 +1,4 @@
-export type Difficulty = 'easy' | 'medium'
+export type Difficulty = 'easy' | 'medium' | 'hard'
 
 export interface Guide {
   id: string
@@ -11,6 +11,9 @@ export interface Guide {
   materials: string[]
   safetyNotes: string[]
   steps: string[]
+  category?: string
+  summary?: string
+  emoji?: string
 }
 
 export interface LogEntry {
@@ -20,8 +23,13 @@ export interface LogEntry {
   photo?: string // base64 data URL
 }
 
-export type Screen = 'home' | 'tools' | 'detail' | 'step' | 'log'
+export type Screen = 'home' | 'scan' | 'tools' | 'detail' | 'step' | 'log'
 
 export interface ApiError {
   error: string
 }
+
+export type DiagnoseResult =
+  | { status: 'ok'; guide: Guide }
+  | { status: 'professional'; kind: string; reason: string }
+  | { status: 'unclear'; message: string }

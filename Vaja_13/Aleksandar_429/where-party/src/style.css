@@ -1,0 +1,400 @@
+@import "tailwindcss";
+:root{font-family:system-ui,sans-serif;color:#F5F3FF;background:#100C1C;color-scheme:dark}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #B6FF32;outline-offset:3px}.accent{color:#B6FF32}.muted{color:#bcb2d1}.hero{padding:clamp(24px,5vw,60px);border:1px solid #7C3AED;border-radius:24px;background:radial-gradient(ellipse at top right,#49218a,#181126 70%)}.panel{background:#1d152e;border:1px solid #3b2b55;border-radius:18px;padding:20px}.small,.active,input:not([type=checkbox]),select{border:1px solid #594479;border-radius:10px;padding:9px 13px;background:#251938;color:#F5F3FF}.active{background:#B6FF32;color:#100C1C;font-weight:700}.small:hover{border-color:#B6FF32}.pill{border-radius:20px;background:#36244f;padding:4px 10px;font-size:13px}.empty{background:#384158;color:#e3e8ff}.lively{background:#7C3AED;color:white}.packed{background:#B6FF32;color:#100C1C}.map{height:320px;position:relative;border-radius:12px;background:repeating-linear-gradient(90deg,transparent 0 17%,#413256 17% 19%),repeating-linear-gradient(0deg,#241a36 0 28%,#413256 28% 32%);overflow:hidden}.pin{position:absolute;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;border:2px solid white;font-weight:bold}.pin[aria-pressed=true]{outline:3px solid #B6FF32;outline-offset:4px}input[type=checkbox]{accent-color:#B6FF32;margin-right:5px}
+.dark-map-tiles {
+  filter: invert(100%) hue-rotate(180deg)
+          brightness(95%) contrast(90%);
+}
+
+/* =========================================
+   PARTY RATING SYSTEM
+   ========================================= */
+
+.rating-summary {
+  border-top: 1px solid #49345f;
+  border-bottom: 1px solid #49345f;
+  padding: 14px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rating-score {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.rating-score strong {
+  font-size: 24px;
+  color: #b5ff36;
+}
+
+.rating-score .accent {
+  font-size: 20px;
+  letter-spacing: 2px;
+}
+
+.rating-stat {
+  display: grid;
+  grid-template-columns: 85px 1fr 30px;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+}
+
+.rating-stat strong {
+  color: #b5ff36;
+  text-align: right;
+}
+
+.rating-bar {
+  height: 7px;
+  background: #392b4b;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.rating-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7938e8, #b5ff36);
+  border-radius: 20px;
+  transition: width 0.4s ease;
+}
+
+/* Rating form */
+
+.party-rating {
+  width: 100%;
+  margin-top: 6px;
+}
+
+button.rating-toggle {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #b5ff36;
+  border-radius: 10px;
+  background: rgba(181, 255, 54, 0.08);
+  color: #b5ff36;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.rating-toggle:hover {
+  background: #b5ff36;
+  color: #151020;
+}
+
+.rating-form {
+  margin-top: 12px;
+  padding: 12px;
+  background: #191122;
+  border: 1px solid #49345f;
+  border-radius: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.rating-form h3 {
+  color: #b5ff36;
+  font-size: 15px;
+}
+
+.rating-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 13px;
+}
+
+.rating-stars {
+  display: flex;
+  gap: 2px;
+}
+
+button.rating-star {
+  background: transparent;
+  border: none;
+  padding: 2px;
+  font-size: 23px;
+  line-height: 1.2;
+  color: #625373;
+  cursor: pointer;
+  transition: color 0.2s, transform 0.2s;
+}
+
+button.rating-star.selected {
+  color: #b5ff36;
+  text-shadow: 0 0 8px rgba(181, 255, 54, 0.3);
+}
+
+button.rating-star:hover {
+  color: #b5ff36;
+  transform: scale(1.15);
+}
+
+.rating-overall {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #49345f;
+  padding-top: 12px;
+}
+
+.rating-overall strong {
+  color: #b5ff36;
+  font-size: 20px;
+}
+
+button.rating-submit {
+  width: 100%;
+  padding: 11px;
+  background: #b5ff36;
+  color: #151020;
+  border: none;
+  border-radius: 10px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+button.rating-submit:hover:not(:disabled) {
+  background: #ceff80;
+  box-shadow: 0 0 15px rgba(181, 255, 54, 0.25);
+}
+
+button.rating-submit:disabled {
+  background: #40364e;
+  color: #93879f;
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+
+.rating-success {
+  color: #b5ff36;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 10px;
+}
+
+/* =========================================
+   TRENDING TONIGHT
+   ========================================= */
+
+.trending-section {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.trending-header {
+  padding: 24px;
+  background: linear-gradient(135deg, #21182f, #39205c);
+  border: 1px solid #7938e8;
+  border-radius: 18px;
+}
+
+.trending-header h2 {
+  margin: 10px 0;
+}
+
+.trending-header p {
+  margin-top: 6px;
+}
+
+.trending-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.trending-card {
+  display: grid;
+  grid-template-columns: 55px minmax(0, 1fr) 100px;
+  align-items: center;
+  gap: 18px;
+  padding: 20px;
+  background: #21182f;
+  border: 1px solid #49345f;
+  border-radius: 16px;
+  transition: transform 0.2s, border-color 0.2s;
+}
+
+.trending-card:hover {
+  transform: translateY(-3px);
+  border-color: #7938e8;
+}
+
+.trending-card.trending-first {
+  border: 1px solid #b5ff36;
+  background: linear-gradient(135deg, #29213b, #21182f);
+  box-shadow: 0 0 20px rgba(181, 255, 54, 0.1);
+}
+
+.trending-rank {
+  font-size: 30px;
+  font-weight: 900;
+  color: #9d87c0;
+  text-align: center;
+}
+
+.trending-first .trending-rank {
+  color: #b5ff36;
+  font-size: 38px;
+}
+
+.trending-info {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trending-badge {
+  align-self: flex-start;
+  background: #b5ff36;
+  color: #151020;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 1px;
+}
+
+.trending-rating {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.trending-rating strong {
+  font-size: 24px;
+  color: #b5ff36;
+}
+
+.trending-progress {
+  margin-top: 6px;
+}
+
+.trending-progress-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  margin-bottom: 6px;
+}
+
+.trending-progress-label strong {
+  color: #b5ff36;
+}
+
+.trending-bar {
+  width: 100%;
+  height: 8px;
+  background: #49345f;
+  border-radius: 20px;
+  overflow: hidden;
+}
+
+.trending-bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #7938e8, #b5ff36);
+  border-radius: 20px;
+  transition: width 0.5s ease;
+}
+
+/* Algorithm explanation */
+
+.trending-explanation {
+  padding: 20px;
+  background: #21182f;
+  border: 1px solid #49345f;
+  border-radius: 16px;
+}
+
+.trending-explanation h3 {
+  color: #b5ff36;
+  margin-bottom: 10px;
+}
+
+.trending-weights {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 18px 0;
+}
+
+.trending-weights > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  padding: 15px 8px;
+  background: #30223f;
+  border: 1px solid #49345f;
+  border-radius: 12px;
+}
+
+.trending-weights strong {
+  color: #b5ff36;
+  font-size: 28px;
+}
+
+.trending-weights span {
+  font-size: 12px;
+  color: #c4b5d5;
+}
+
+/* Mobile responsive design */
+
+@media (max-width: 600px) {
+
+  .trending-header {
+    padding: 16px;
+  }
+
+  .trending-card {
+    grid-template-columns: 35px minmax(0, 1fr);
+    gap: 12px;
+    padding: 14px;
+  }
+
+  .trending-rank {
+    font-size: 24px;
+  }
+
+  .trending-first .trending-rank {
+    font-size: 30px;
+  }
+
+  .trending-rating {
+    grid-column: 2;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  .trending-rating strong {
+    font-size: 20px;
+  }
+
+  .trending-weights {
+    gap: 6px;
+  }
+
+  .trending-weights strong {
+    font-size: 22px;
+  }
+
+  .trending-weights span {
+    font-size: 11px;
+  }
+}

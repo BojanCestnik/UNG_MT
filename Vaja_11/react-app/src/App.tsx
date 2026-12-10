@@ -72,11 +72,30 @@ function App() {
     localStorage.setItem('health', String(health));
   }, [health]);
 
+  const [totalFocusMinutes, setTotalFocusMinutes] = useState(() => {
+    const saved = localStorage.getItem('totalFocusMinutes');
+    return saved !== null ? Number(saved) : 0;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('totalFocusMinutes', String(totalFocusMinutes));
+  }, [totalFocusMinutes]);
+
+  const [completedFocusSessions, setCompletedFocusSessions] = useState(() => {
+    const saved = localStorage.getItem('completedFocusSessions');
+    return saved !== null ? Number(saved) : 0;
+  });
+
+  useEffect(() => {
+    localStorage.setItem('completedFocusSessions', String(completedFocusSessions));
+  }, [completedFocusSessions]);
+
   const [isRunning, setIsRunning] = useState(false);
   const [mode, setMode] = useState<TimerMode>('focus');
   const [message, setMessage] = useState('');
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [storeOpen, setStoreOpen] = useState(false);
+  const [isDisappointed, setIsDisappointed] = useState(false);
 
   const audioContextRef = useRef<AudioContext | null>(null);
 
@@ -138,6 +157,10 @@ function App() {
     playBell();
 
     if (mode === 'focus') {
+      setIsDisappointed(false);
+      setTotalFocusMinutes((previous) => previous + selectedTime);
+      setCompletedFocusSessions((previous) => previous + 1);
+
       const reward =
         rewards[selectedTime] ?? Math.max(1, Math.round(selectedTime / 6));
 
@@ -182,6 +205,7 @@ function App() {
     setTimeLeft(selectedTime * 60);
     setHappiness((previous) => Math.max(previous - 15, 0));
     setHealth((previous) => Math.max(previous - 5, 0));
+    setIsDisappointed(true);
     setMessage('Oh no! Your little friend is sad. No coins this time. 💗');
   };
 
@@ -213,22 +237,26 @@ function App() {
   return (
     <main className="app">
       <header className="header">
-        <div className="logo">♡ little paws</div>
-
-        <button
-          className="settings-button"
-          onClick={() => setSettingsOpen(!settingsOpen)}
-        >
-          ☰
-        </button>
+        <div className="brand-lockup">
+          <div className="brand-mark">♡</div>
+          <div>
+            <div className="logo">little paws</div>
+            <span className="brand-caption">YOUR GENTLE STUDY SPACE</span>
+          </div>
+        </div>
+        <div className="header-actions">
+          <button className="store-button" onClick={() => setStoreOpen(!storeOpen)}>
+            🛍️ <span>Pet Store</span>
+          </button>
+          <button
+            className="settings-button"
+            aria-label="Open settings"
+            onClick={() => setSettingsOpen(!settingsOpen)}
+          >
+            ☰
+          </button>
+        </div>
       </header>
-
-      <button
-        className="store-button"
-        onClick={() => setStoreOpen(!storeOpen)}
-      >
-        🛍️ Pet Store
-      </button>
 
       {storeOpen && (
         <section className="store">
@@ -312,14 +340,18 @@ function App() {
       )}
 
       <section className="welcome">
-        <p className="subtitle">A little focus, a little love</p>
-        <h1>Time to focus!</h1>
-        <p>Take a deep breath and let's get things done.</p>
+        <div>
+          <p className="subtitle">A little focus, a little love</p>
+          <h1>Make room for deep work.</h1>
+          <p>Settle in, take a breath, and let Mochi keep you company.</p>
+        </div>
+        <div className="welcome-note"><span>✦</span> Small steps make lovely things.</div>
       </section>
 
+      <div className="workspace-grid">
       <section className={`timer-card ${mode === 'break' ? 'break-card' : ''}`}>
         <div className={`mode-label ${mode === 'break' ? 'break-label' : ''}`}>
-          {mode === 'focus' ? 'FOCUS TIME' : 'BREAK TIME'}
+          <span className="mode-dot" /> {mode === 'focus' ? 'FOCUS SESSION' : 'REST & RESET'}
         </div>
 
         <div className="timer">
@@ -365,13 +397,18 @@ function App() {
           </button>
         )}
 
-        {message && <p className="message">{message}</p>}
+        {message && <p className="message" role="status">{message}</p>}
       </section>
 
       <section className="pet-card">
-        <div className="pet-illustration">
+        <div className="pet-card-heading"><span>YOUR STUDY COMPANION</span><span className="pet-status">● HERE WITH YOU</span></div>
+        <div className={`pet-illustration mood-${happiness < 35 || health < 35 ? 'sad' : happiness < 70 || health < 60 ? 'concerned' : 'happy'}${isDisappointed ? ' disappointed' : ''}`}>
           <div>
-            {happiness >= 70 ? '🐶' : happiness >= 35 ? '🐕' : '🥺'}
+            {isDisappointed || happiness < 35 || health < 35
+              ? '🥺'
+              : happiness < 70 || health < 60
+                ? '🐕'
+                : '🐶'}
           </div>
 
           {purchasedItems.includes('Pink Bow') && <span>🎀</span>}
@@ -382,7 +419,7 @@ function App() {
           {purchasedItems.includes('Cozy Bed') && <span>🛏️</span>}
         </div>
 
-        <h2>Meet your study buddy!</h2>
+        <h2>Meet {petName || 'your friend'}.</h2>
 
         <p>
           {happiness >= 70
@@ -423,6 +460,15 @@ function App() {
             </div>
             <small>{health}/100</small>
           </div>
+        </div>
+      </section>
+      </div>
+
+      <section className="statistics-section" aria-label="Study statistics">
+        <div className="section-heading"><div><p className="eyebrow">YOUR PROGRESS</p><h2>Study statistics</h2></div><span>Saved on this device</span></div>
+        <div className="statistics-grid">
+          <article className="study-statistics"><span className="stat-icon">◷</span><div><p>Total focus time</p><strong>{totalFocusMinutes} <small>min</small></strong></div></article>
+          <article className="study-statistics"><span className="stat-icon sessions-icon">✦</span><div><p>Completed sessions</p><strong>{completedFocusSessions} <small>sessions</small></strong></div></article>
         </div>
       </section>
 
